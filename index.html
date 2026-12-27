@@ -2785,6 +2785,10 @@ function hashPassword(raw) {
       ctx.fillText(sekolah.slice(0, 42), 128, 72);
 
       ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 18px Inter, system-ui, sans-serif';
+      ctx.fillText('KARTU PELAJAR', width - 149, 71);
+
       // Kotak / Foto Siswa sejajar dengan baris NIS
       const photoX = 46;
       const photoW = 166;
@@ -2964,6 +2968,7 @@ function hashPassword(raw) {
         doc.text(doc.splitTextToSize(sekolah, 48)[0] || sekolah, 11.2, 7.1);
 
         doc.setFontSize(4.9);
+        doc.text('KARTU PELAJAR', cardW - 13.5, 6.8, { align: 'center' });
         // Slot Foto Siswa (diperkecil & sejajar dengan baris NIS)
         const photoX = 4.2;
         const photoW = 13.2;
