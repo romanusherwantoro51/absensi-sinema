@@ -6,7 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="format-detection" content="telephone=no" />
-  <title>EduScan GAS — Absensi Barcode, ID Card & Rekap Siswa</title>
+  <title>EduScan GAS</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -161,6 +161,10 @@
             <p class="text-xs text-slate-500 dark:text-slate-400">Masuk Admin atau Siswa</p>
           </div>
         </div>
+        <button id="btn-backend-modal" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition shrink-0">
+          <span id="mode-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="mode-label">Demo Mode</span>
+        </button>
       </div>
 
       <form id="gate-login-form" class="space-y-4">
@@ -210,11 +214,6 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="btn-backend-modal" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-white/25 dark:border-slate-700 bg-white/10 dark:bg-transparent text-white hover:bg-white/20 dark:hover:bg-slate-800 flex items-center gap-1.5 transition">
-            <span id="mode-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="mode-label">Demo Mode</span>
-          </button>
-
           <button id="btn-theme" type="button" title="Ganti Tema" class="p-2 rounded-lg border border-white/25 dark:border-slate-700 bg-white/10 dark:bg-transparent text-white hover:bg-white/20 dark:hover:bg-slate-800 transition">
             <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -310,8 +309,8 @@
             <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <h2 class="text-base font-bold">Kamera Code QR Scanner</h2>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">Arahkan Code QR siswa ke kamera.</p>
+                  <h2 class="text-base font-bold">Code QR Scanner</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Arahkan Code QR Siswa ke Kamera.</p>
                 </div>
                 <select id="select-sesi" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold">
                   <option value="Masuk">Masuk</option>
@@ -325,7 +324,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
-                  <p class="text-xs">Klik <strong>Mulai Kamera</strong> untuk scan barcode ID Card siswa.</p>
+                  <p class="text-xs">Klik <strong>Mulai Kamera</strong> untuk scan QR ID Card siswa.</p>
                 </div>
               </div>
 
@@ -336,11 +335,11 @@
 
               <div id="camera-iframe-fallback" class="hidden rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/30 p-3 space-y-2 text-xs">
                 <p class="font-semibold text-amber-800 dark:text-amber-300">Akses kamera diblokir (Permission denied)</p>
-                <p class="text-amber-700 dark:text-amber-200/90">Gunakan tab baru (`/exec`), unggah foto barcode, atau input manual/USB scanner.</p>
+                <p class="text-amber-700 dark:text-amber-200/90">Gunakan tab baru (`/exec`), unggah foto QRcode, atau input manual/USB Camera.</p>
                 <div class="flex flex-wrap gap-2">
                   <button id="btn-open-new-tab" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition">Buka di Tab Baru</button>
                   <label class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200 font-semibold cursor-pointer hover:bg-amber-100/60 transition">
-                    Foto / Upload Barcode
+                    Foto / Upload QRcode
                     <input id="input-scan-image" type="file" accept="image/*" capture="environment" class="hidden" />
                   </label>
                 </div>
@@ -1076,7 +1075,13 @@ function hashPassword(raw) {
         </div>
         <div class="flex items-center justify-between gap-2 pt-2">
           <button id="btn-reset-demo" type="button" class="px-3.5 py-2 rounded-xl border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-300 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40">Reset Demo</button>
-          <button id="btn-save-backend" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Simpan Konfigurasi</button>
+          <button id="btn-save-backend" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-70 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+            <svg id="save-backend-spinner" class="hidden w-3.5 h-3.5 animate-spin text-white" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span id="save-backend-btn-text">Simpan Konfigurasi</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1953,7 +1958,6 @@ function hashPassword(raw) {
     function enforceStudentLockdown() {
       const isAdmin = !!(currentUser && String(currentUser.role || '').toLowerCase() === 'admin');
       document.getElementById('btn-admin-creds-modal')?.classList.toggle('hidden', !isAdmin);
-      document.getElementById('btn-backend-modal')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('app-sidebar')?.classList.toggle('hidden', !isAdmin);
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const allowed = isAdmin ? true : btn.dataset.tab === 'rekap';
@@ -3069,16 +3073,41 @@ function hashPassword(raw) {
       showToast('Data demo & konfigurasi direset.', 'success');
     });
     document.getElementById('btn-save-backend')?.addEventListener('click', async () => {
+      const saveBtn = document.getElementById('btn-save-backend');
+      const spinner = document.getElementById('save-backend-spinner');
+      const btnText = document.getElementById('save-backend-btn-text');
+      const resetBtn = document.getElementById('btn-reset-demo');
+      const statusMsg = document.getElementById('backend-status-msg');
       const selectedMode = document.querySelector('input[name="backend-mode"]:checked')?.value || 'demo';
       const normalizedUrl = normalizeGasExecUrl(document.getElementById('input-gas-url')?.value || '');
       if (selectedMode === 'gas' && !normalizedUrl && !hasNativeGasBridge()) return showToast('Masukkan URL Web App GAS (/exec).', 'error');
-      appConfig = { mode: selectedMode, gasUrl: normalizedUrl };
-      saveConfig();
-      if (selectedMode === 'gas' && (hasNativeGasBridge() || normalizedUrl)) {
-        try { const res = await callGasApi({ action: 'init' }, true); applySyncedData(res); } catch {}
+
+      if (saveBtn) saveBtn.disabled = true;
+      if (resetBtn) resetBtn.disabled = true;
+      spinner?.classList.remove('hidden');
+      if (btnText) btnText.textContent = 'Menyimpan...';
+      if (statusMsg) {
+        statusMsg.className = 'mt-1.5 text-[11px] font-medium text-brand-600 dark:text-brand-400';
+        statusMsg.textContent = selectedMode === 'gas'
+          ? 'Menyimpan konfigurasi dan menyinkronkan data GAS...'
+          : 'Menyimpan konfigurasi Demo Mode...';
       }
-      closeBackendModal();
-      showToast('Konfigurasi backend tersimpan.', 'success');
+
+      try {
+        appConfig = { mode: selectedMode, gasUrl: normalizedUrl };
+        saveConfig();
+        if (selectedMode === 'gas' && (hasNativeGasBridge() || normalizedUrl)) {
+          try { const res = await callGasApi({ action: 'init' }, true); applySyncedData(res); } catch {}
+        }
+        closeBackendModal();
+        showToast('Konfigurasi backend tersimpan.', 'success');
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+        if (resetBtn) resetBtn.disabled = false;
+        spinner?.classList.add('hidden');
+        if (btnText) btnText.textContent = 'Simpan Konfigurasi';
+        if (statusMsg) statusMsg.classList.add('hidden');
+      }
     });
 
     const adminCredsModal = document.getElementById('admin-creds-modal');
