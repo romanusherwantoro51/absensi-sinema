@@ -165,7 +165,7 @@
 
       <form id="gate-login-form" class="space-y-4">
         <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300">
-          Pendaftaran mandiri ditiadakan. Akun siswa dibuatkan oleh <strong>Admin/Guru</strong> (termasuk impor kolektif Excel).
+          Absensi dilakukan oleh <strong>Admin/Guru</strong>. Awali hari dengan kedisiplinan. Yuk, catat kehadiranmu sekarang dan siap meraih prestasi!
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1.5">Role Akun</label>
@@ -310,8 +310,8 @@
             <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <h2 class="text-base font-bold">Kamera Barcode Scanner</h2>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">Arahkan barcode NIS siswa ke kamera.</p>
+                  <h2 class="text-base font-bold">Kamera Code QR Scanner</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Arahkan Code QR siswa ke kamera.</p>
                 </div>
                 <select id="select-sesi" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold">
                   <option value="Masuk">Masuk</option>
@@ -347,7 +347,7 @@
               </div>
 
               <form id="form-manual-scan" class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Input Manual / USB Barcode Scanner</label>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Input Manual / USB Camera</label>
                 <div class="flex gap-2">
                   <input id="input-manual-nis" type="text" placeholder="Contoh: 2026001" class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
                   <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Catat</button>
@@ -526,7 +526,7 @@
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <div>
                 <h2 class="text-lg font-bold">Pengaturan ID Card Siswa (CR80)</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Pilih siswa terdaftar atau isi manual untuk mencetak kartu barcode.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Pilih siswa terdaftar atau isi manual untuk mencetak ID Card Siswa.</p>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -551,7 +551,7 @@
                 </div>
                 <div>
                   <label class="block text-xs font-semibold mb-1">Kelas</label>
-                  <input id="card-kelas" type="text" value="XII RPL 1" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+                  <input id="card-kelas" type="text" value="9A" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
                 </div>
               </div>
 
@@ -618,7 +618,7 @@
                           <div class="grid grid-cols-[3.2rem_0.5rem_1fr] items-baseline text-[11px] text-white/90">
                             <span>Kelas</span>
                             <span class="text-center">:</span>
-                            <span id="preview-kelas" class="font-semibold truncate">XII RPL 1</span>
+                            <span id="preview-kelas" class="font-semibold truncate">9A</span>
                           </div>
                         </div>
                         <div class="bg-white rounded-xl p-1 shrink-0 flex flex-col items-center justify-center shadow-sm">
@@ -1131,12 +1131,12 @@ function hashPassword(raw) {
     const DEFAULT_STATE = {
       users: [
         { role: 'admin', nis: '', nama: 'Administrator Sekolah', kelas: '', username: 'admin', rawPass: 'admin123' },
-        { role: 'siswa', nis: '2026001', nama: 'Aulia Rahmawati', kelas: 'XII RPL 1', username: 'aulia', rawPass: '123456' },
-        { role: 'siswa', nis: '2026002', nama: 'Budi Santoso', kelas: 'XII RPL 1', username: 'budi', rawPass: '123456' }
+        { role: 'siswa', nis: '2026001', nama: 'Aulia Rahmawati', kelas: '9A', username: 'aulia', rawPass: '123456' },
+        { role: 'siswa', nis: '2026002', nama: 'Budi Santoso', kelas: '9A', username: 'budi', rawPass: '123456' }
       ],
       attendance: [
-        { date: getTodayISO(), time: '07:10:05', nis: '2026001', nama: 'Aulia Rahmawati', kelas: 'XII RPL 1', session: 'Masuk' },
-        { date: getDaysAgoISO(1), time: '07:20:00', nis: '2026002', nama: 'Budi Santoso', kelas: 'XII RPL 1', session: 'Masuk' }
+        { date: getTodayISO(), time: '07:10:05', nis: '2026001', nama: 'Aulia Rahmawati', kelas: '9A', session: 'Masuk' },
+        { date: getDaysAgoISO(1), time: '07:20:00', nis: '2026002', nama: 'Budi Santoso', kelas: '9A', session: 'Masuk' }
       ]
     };
 
@@ -2387,8 +2387,8 @@ function hashPassword(raw) {
     // Download Template & Import Excel
     document.getElementById('btn-download-template-excel')?.addEventListener('click', () => {
       const rows = [
-        { nis: '2026003', nama: 'Citra Lestari', kelas: 'XII RPL 1', username: 'citra', password: 'password123' },
-        { nis: '2026004', nama: 'Dimas Pratama', kelas: 'XII RPL 2', username: 'dimas', password: 'password123' }
+        { nis: '2026003', nama: 'Citra Lestari', kelas: '9A', username: 'citra', password: 'password123' },
+        { nis: '2026004', nama: 'Dimas Pratama', kelas: '9B', username: 'dimas', password: 'password123' }
       ];
       if (window.XLSX) {
         const ws = XLSX.utils.json_to_sheet(rows);
