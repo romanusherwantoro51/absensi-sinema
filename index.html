@@ -940,10 +940,11 @@ function runActionInternal(action, body) {
       const existingRows = getSheetRows('Absensi');
       const alreadyAttended = existingRows.some(r =>
         normalizeNis(r.nis) === targetNis &&
-        formatSheetDateISO(r.date) === dateStr
+        formatSheetDateISO(r.date) === dateStr &&
+        String(r.session || r.status || 'Masuk').trim().toLowerCase() === session.toLowerCase()
       );
       if (alreadyAttended) {
-        return { ok: false, duplicate: true, error: 'Siswa sudah melakukan Absensi hari ini' };
+        return { ok: false, duplicate: true, error: 'Siswa sudah melakukan Absensi ' + session + ' hari ini' };
       }
       const timeStr = Utilities.formatDate(now, Session.getScriptTimeZone(), 'HH:mm:ss');
       const sheet = SS.getSheetByName('Absensi');
@@ -1509,7 +1510,7 @@ function hashPassword(raw) {
           kelas: String(r.kelas ?? r.Kelas ?? '-').trim() || '-',
           session: String(r.session ?? r.sesi ?? r.status ?? 'Masuk').trim() || 'Masuk'
         };
-        const dailyKey = `${normalizeNis(item.nis)}|${item.date}`;
+        const dailyKey = `${normalizeNis(item.nis)}|${item.date}|${item.session.toLowerCase()}`;
         if (item.nis && item.date && seenDailyKeys.has(dailyKey)) return;
         if (item.nis && item.date) seenDailyKeys.add(dailyKey);
         normalized.push(item);
@@ -1718,7 +1719,7 @@ function hashPassword(raw) {
       const session = String(overrideSession || document.getElementById('select-sesi')?.value || 'Masuk').trim();
       const dateStr = getTodayISO();
       const timeStr = new Date().toTimeString().slice(0, 8);
-      const dailyLockKey = `${target}|${dateStr}`;
+      const dailyLockKey = `${target}|${dateStr}|${session.toLowerCase()}`;
 
       if (inFlightAttendanceKeys.has(dailyLockKey)) {
         showToast('Sedang memproses absensi siswa ini...', 'info');
@@ -1726,12 +1727,14 @@ function hashPassword(raw) {
       }
 
       const alreadyAttendedToday = appState.attendance.some(a =>
-        normalizeNis(a.nis) === target && normalizeDateISO(a.date) === dateStr
+        normalizeNis(a.nis) === target &&
+        normalizeDateISO(a.date) === dateStr &&
+        String(a.session || '').trim().toLowerCase() === session.toLowerCase()
       );
       if (alreadyAttendedToday) {
         const lastEl = document.getElementById('last-scan-text');
-        if (lastEl) lastEl.textContent = `Siswa sudah melakukan Absensi hari ini (${student.nama} • ${student.nis})`;
-        showToast('Siswa sudah melakukan Absensi hari ini', 'error');
+        if (lastEl) lastEl.textContent = `Siswa sudah melakukan Absensi ${session} hari ini (${student.nama} • ${student.nis})`;
+        showToast(`Siswa sudah melakukan Absensi ${session} hari ini`, 'error');
         return;
       }
 
