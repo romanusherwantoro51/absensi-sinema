@@ -102,24 +102,40 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      #id-card-preview .w-16.h-20 {
-        width: 13mm !important;
-        height: 17.5mm !important;
-        border-radius: 2mm !important;
-      }
       #id-card-preview .id-card-body {
-        align-items: flex-start !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 1.6mm !important;
       }
-      #id-card-preview #preview-foto-frame {
-        margin-top: 7.2mm !important;
+      #id-card-preview .id-card-media-row {
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: space-between !important;
+        gap: 3mm !important;
+      }
+      #id-card-preview .id-card-media-col {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.8mm !important;
+      }
+      #id-card-preview #preview-foto-frame,
+      #id-card-preview #preview-foto-frame.has-photo {
+        width: 15mm !important;
+        height: 20mm !important;
+        margin-top: 0 !important;
+        flex-shrink: 0 !important;
       }
       #id-card-preview #preview-foto-frame.has-photo {
-        width: 11.2mm !important;
-        height: 14.5mm !important;
-        margin-top: 7.8mm !important;
         background: transparent !important;
         border: none !important;
         border-radius: 0 !important;
+      }
+      #id-card-preview #qrcode-container {
+        width: 15mm !important;
+        height: 15mm !important;
+      }
+      #id-card-preview #qrcode-nis-label {
+        display: none !important;
       }
       #id-card-preview.theme-indigo { background-color: #4338ca !important; }
       #id-card-preview.theme-emerald { background-color: #047857 !important; }
@@ -199,8 +215,8 @@
 
   <!-- ==================== AUTHENTICATED APP SHELL ==================== -->
   <div id="app-shell" class="hidden">
-    <header class="sticky top-0 z-40 bg-gradient-to-r from-sky-700 via-blue-700 to-cyan-700 dark:bg-none dark:bg-slate-900/95 backdrop-blur border-b border-sky-800/40 dark:border-slate-800 text-white no-print">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <header class="fixed top-0 left-0 right-0 z-40 h-16 bg-gradient-to-r from-sky-700 via-blue-700 to-cyan-700 dark:bg-none dark:bg-slate-900/95 backdrop-blur border-b border-sky-800/40 dark:border-slate-800 text-white no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <button id="btn-toggle-sidebar" type="button" aria-label="Buka atau tutup menu sidebar" aria-expanded="true" class="p-2 rounded-lg border border-white/25 dark:border-slate-700 bg-white/10 dark:bg-transparent text-white hover:bg-white/20 dark:hover:bg-slate-800 transition shrink-0" title="Buka / Tutup Menu">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -233,9 +249,9 @@
     <!-- Backdrop Sidebar Mobile -->
     <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-slate-950/50 backdrop-blur-xs lg:hidden no-print"></div>
 
-    <div class="flex min-h-[calc(100vh-4rem)] relative">
+    <div class="flex pt-16 min-h-screen relative">
       <!-- Sidebar Menu Utama -->
-      <aside id="app-sidebar" class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-64 shrink-0 bg-gradient-to-b from-sky-800 via-blue-800 to-cyan-900 dark:bg-none dark:bg-slate-900 text-white border-r border-sky-900/40 dark:border-slate-800 transition-all duration-200 flex flex-col justify-between overflow-y-auto custom-scroll no-print">
+      <aside id="app-sidebar" class="fixed top-16 left-0 z-30 h-[calc(100vh-4rem)] w-64 shrink-0 bg-gradient-to-b from-sky-800 via-blue-800 to-cyan-900 dark:bg-none dark:bg-slate-900 text-white border-r border-sky-900/40 dark:border-slate-800 transition-all duration-200 flex flex-col justify-between overflow-y-auto custom-scroll no-print">
         <div class="p-3 space-y-1.5">
           <p class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-sky-200/80 dark:text-slate-400">Menu Utama</p>
           <nav id="main-nav" class="flex flex-col gap-1">
@@ -282,7 +298,7 @@
         </div>
       </aside>
 
-      <main class="flex-1 min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main id="app-main" class="flex-1 min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 transition-[padding-left] duration-200">
         <!-- TAB 1: SCAN ABSENSI -->
         <section id="tab-scan" class="tab-panel space-y-6">
           <!-- KPI Summary Cards -->
@@ -554,9 +570,32 @@
                 </div>
               </div>
 
-              <div>
-                <label class="block text-xs font-semibold mb-1">Nama Lengkap Siswa</label>
-                <input id="card-nama" type="text" value="Aulia Rahmawati" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Nama Lengkap Siswa</label>
+                  <input id="card-nama" type="text" value="Aulia Rahmawati" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Foto Siswa (Opsional)</label>
+                  <input id="card-foto" type="file" accept="image/*" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/50 p-3 space-y-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <label class="block text-xs font-semibold">Upload Foto Kolektif (Opsional)</label>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Beri nama file sesuai <strong>NIS</strong>, <strong>username</strong>, atau <strong>nama siswa</strong> (contoh: <code class="font-mono">2026001.jpg</code>).</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <label class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold cursor-pointer transition">
+                      Pilih Banyak Foto
+                      <input id="card-foto-kolektif" type="file" accept="image/*" multiple class="hidden" />
+                    </label>
+                    <button id="btn-clear-foto-kolektif" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">Hapus</button>
+                  </div>
+                </div>
+                <p id="foto-kolektif-status" class="text-[11px] text-slate-500 dark:text-slate-400">Belum ada foto kolektif diunggah.</p>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -574,11 +613,6 @@
                 </div>
               </div>
 
-              <div>
-                <label class="block text-xs font-semibold mb-1">Foto Siswa (Opsional)</label>
-                <input id="card-foto" type="file" accept="image/*" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
-              </div>
-
               <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
                 <span id="batch-idcard-summary" class="text-xs text-slate-500 dark:text-slate-400">0 siswa di kelas terpilih</span>
                 <div class="flex flex-wrap gap-2">
@@ -592,7 +626,7 @@
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col items-center justify-center space-y-4">
               <div id="print-area" class="w-full flex justify-center">
                 <div id="id-card-preview" class="id-card-frame shadow-xl text-white p-4 flex flex-col justify-between bg-gradient-to-br from-indigo-700 via-indigo-600 to-blue-700">
-                  <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                       <div class="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center font-extrabold text-[11px] shrink-0">ID</div>
                       <p id="preview-sekolah" class="text-[11px] font-bold leading-tight truncate">SMPN 5 Singosari Satu Atap</p>
@@ -600,37 +634,36 @@
                     <span class="px-2 py-0.5 rounded-full bg-white/20 text-[9px] font-bold tracking-wide shrink-0">KARTU PELAJAR</span>
                   </div>
 
-                  <div class="flex items-start gap-3 my-1 id-card-body">
-                    <div id="preview-foto-frame" class="mt-6 w-16 h-20 rounded-xl bg-white/15 border border-white/25 overflow-hidden shrink-0 flex items-center justify-center relative">
-                      <img id="preview-foto" alt="Foto Siswa" class="hidden relative z-10 w-full h-full object-cover object-center block mx-auto" onerror="this.classList.add('hidden')" />
-                      <span id="preview-foto-placeholder" class="text-[10px] font-semibold text-white/75">FOTO</span>
-                    </div>
-                    <div class="min-w-0 flex-1 space-y-1.5">
+                  <div class="flex flex-col justify-between gap-2 my-1 id-card-body">
+                    <div class="min-w-0 space-y-1">
                       <p id="preview-nama" class="text-sm font-extrabold leading-tight break-words">Aulia Rahmawati</p>
-                      <div class="flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1 space-y-1">
-                          <div class="grid grid-cols-[3.2rem_0.5rem_1fr] items-baseline text-[11px] text-white/90">
-                            <span>NIS</span>
-                            <span class="text-center">:</span>
-                            <span id="preview-nis" class="font-semibold truncate">2026001</span>
-                          </div>
-                          <div class="grid grid-cols-[3.2rem_0.5rem_1fr] items-baseline text-[11px] text-white/90">
-                            <span>Kelas</span>
-                            <span class="text-center">:</span>
-                            <span id="preview-kelas" class="font-semibold truncate">9A</span>
-                          </div>
-                        </div>
-                        <div class="bg-white rounded-xl p-1 shrink-0 flex flex-col items-center justify-center shadow-sm">
-                          <div id="qrcode-container" class="w-12 h-12 flex items-center justify-center"></div>
-                          <span id="qrcode-nis-label" class="text-[8px] font-mono font-bold text-slate-900 mt-0.5 leading-none">2026001</span>
-                        </div>
+                      <div class="grid grid-cols-[3.2rem_0.5rem_1fr] items-baseline text-[11px] text-white/90">
+                        <span>NIS</span>
+                        <span class="text-center">:</span>
+                        <span id="preview-nis" class="font-semibold truncate">2026001</span>
+                      </div>
+                      <div class="grid grid-cols-[3.2rem_0.5rem_1fr] items-baseline text-[11px] text-white/90">
+                        <span>Kelas</span>
+                        <span class="text-center">:</span>
+                        <span id="preview-kelas" class="font-semibold truncate">9A</span>
                       </div>
                     </div>
-                  </div>
 
-                  <div class="flex items-center justify-between text-[9px] text-white/80">
-                    <span>Scan kode QR untuk absensi</span>
-                    <span>TA 2026/2027</span>
+                    <div class="flex items-end justify-between gap-3 id-card-media-row">
+                      <div class="flex flex-col items-start gap-1 id-card-media-col">
+                        <div id="preview-foto-frame" class="w-[57px] h-[76px] rounded-xl bg-white/15 border border-white/25 overflow-hidden shrink-0 flex items-center justify-center relative">
+                          <img id="preview-foto" alt="Foto Siswa" class="hidden relative z-10 w-full h-full object-cover object-center block mx-auto" onerror="this.classList.add('hidden')" />
+                          <span id="preview-foto-placeholder" class="text-[10px] font-semibold text-white/75">FOTO</span>
+                        </div>
+                        <span class="text-[9px] text-white/80 leading-tight">TA 2026/2027</span>
+                      </div>
+                      <div class="flex flex-col items-end gap-1 id-card-media-col shrink-0">
+                        <div class="bg-white rounded-xl p-1 shrink-0 flex flex-col items-center justify-center shadow-sm">
+                          <div id="qrcode-container" class="w-[57px] h-[57px] flex items-center justify-center"></div>
+                        </div>
+                        <span class="text-[9px] text-white/80 leading-tight text-right">Kode QR Absensi</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1469,6 +1502,8 @@ function hashPassword(raw) {
     const STUDENTS_PAGE_SIZE = 10;
     let studentsCurrentPage = 1;
     let unattendedCurrentPage = 1;
+    const collectivePhotoMap = new Map();
+    const collectivePhotoObjectUrls = [];
 
     function escapeHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -2137,6 +2172,7 @@ function hashPassword(raw) {
     let sidebarOpen = window.innerWidth >= 1024;
     function syncSidebarUI() {
       const sidebar = document.getElementById('app-sidebar');
+      const mainEl = document.getElementById('app-main');
       const backdrop = document.getElementById('sidebar-backdrop');
       const toggleBtn = document.getElementById('btn-toggle-sidebar');
       const isDesktop = window.innerWidth >= 1024;
@@ -2144,6 +2180,7 @@ function hashPassword(raw) {
       if (!sidebar) return;
       if (!isAdmin) {
         sidebar.classList.add('hidden');
+        mainEl?.classList.remove('lg:pl-64');
         backdrop?.classList.add('hidden');
         toggleBtn?.setAttribute('aria-expanded', 'false');
         return;
@@ -2151,10 +2188,12 @@ function hashPassword(raw) {
       sidebar.classList.remove('hidden');
       if (isDesktop) {
         sidebar.classList.toggle('lg:hidden', !sidebarOpen);
+        mainEl?.classList.toggle('lg:pl-64', sidebarOpen);
         sidebar.classList.remove('-translate-x-full');
         backdrop?.classList.add('hidden');
       } else {
         sidebar.classList.remove('lg:hidden');
+        mainEl?.classList.remove('lg:pl-64');
         sidebar.classList.toggle('-translate-x-full', !sidebarOpen);
         backdrop?.classList.toggle('hidden', !sidebarOpen);
       }
@@ -2702,10 +2741,123 @@ function hashPassword(raw) {
       document.getElementById('preview-sekolah') && (document.getElementById('preview-sekolah').textContent = sekolah);
       const frame = document.getElementById('id-card-preview');
       if (frame) frame.className = getIdCardThemeClasses(theme);
-      const qrLabel = document.getElementById('qrcode-nis-label');
-      if (qrLabel) qrLabel.textContent = nis;
+      const matchedStudent = appState.users.find(u => u.role === 'siswa' && normalizeNis(u.nis) === normalizeNis(nis));
+      const matchedPhoto = findCollectivePhoto(matchedStudent || { nis, nama });
+      if (matchedPhoto && !document.getElementById('card-foto')?.files?.length) {
+        applyPreviewPhotoSrc(matchedPhoto.objectUrl);
+      }
       const qrContainers = document.querySelectorAll('#qrcode-container');
       qrContainers.forEach(el => renderQrIntoElement(el, nis, 64));
+    }
+    function normalizePhotoMatchKey(raw) {
+      return String(raw || '')
+        .toLowerCase()
+        .replace(/\.[a-z0-9]+$/i, '')
+        .replace(/[^a-z0-9]/g, '');
+    }
+    function applyPreviewPhotoSrc(src) {
+      const img = document.getElementById('preview-foto');
+      const frame = document.getElementById('preview-foto-frame');
+      const placeholder = document.getElementById('preview-foto-placeholder');
+      if (!img) return;
+      if (!src) {
+        img.removeAttribute('src');
+        img.classList.add('hidden');
+        placeholder?.classList.remove('hidden');
+        frame?.classList.remove('has-photo');
+        frame?.classList.add('bg-white/15', 'border', 'border-white/25', 'w-[57px]', 'h-[76px]');
+        return;
+      }
+      img.src = src;
+      img.classList.remove('hidden');
+      placeholder?.classList.add('hidden');
+      if (frame) {
+        frame.classList.remove('bg-white/15', 'border', 'border-white/25');
+        frame.classList.add('w-[57px]', 'h-[76px]', 'has-photo');
+      }
+    }
+    function registerCollectivePhotoKeys(entry, rawName) {
+      const base = String(rawName || '').replace(/\.[a-z0-9]+$/i, '');
+      const keys = new Set([
+        normalizeNis(base),
+        normalizePhotoMatchKey(base),
+        normalizePhotoMatchKey(rawName)
+      ]);
+      const prefixMatch = base.match(/^([a-z0-9_-]+)/i);
+      if (prefixMatch && prefixMatch[1]) {
+        keys.add(normalizeNis(prefixMatch[1]));
+        keys.add(normalizePhotoMatchKey(prefixMatch[1]));
+      }
+      keys.forEach((k) => {
+        if (k) collectivePhotoMap.set(k, entry);
+      });
+    }
+    function findCollectivePhoto(student) {
+      if (!collectivePhotoMap.size || !student) return null;
+      const candidates = [
+        normalizeNis(student.nis),
+        normalizePhotoMatchKey(student.nis),
+        normalizePhotoMatchKey(student.username),
+        normalizePhotoMatchKey(student.nama)
+      ].filter(Boolean);
+      for (const key of candidates) {
+        if (collectivePhotoMap.has(key)) return collectivePhotoMap.get(key);
+      }
+      return null;
+    }
+    function fileToDataUrl(file) {
+      return new Promise((resolve) => {
+        try {
+          const reader = new FileReader();
+          reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(file);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+    function normalizePdfImageDataUrl(dataUrl) {
+      return new Promise((resolve) => {
+        if (!dataUrl || typeof dataUrl !== 'string') return resolve(null);
+        if (/^data:image\/(jpeg|jpg|png);base64,/i.test(dataUrl)) {
+          const fmt = dataUrl.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+          return resolve({ dataUrl, format: fmt });
+        }
+        try {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth || 240;
+              canvas.height = img.naturalHeight || 320;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0);
+              resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.92), format: 'JPEG' });
+            } catch {
+              resolve(null);
+            }
+          };
+          img.onerror = () => resolve(null);
+          img.src = dataUrl;
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+    function updateCollectivePhotoStatus() {
+      const statusEl = document.getElementById('foto-kolektif-status');
+      if (!statusEl) return;
+      const totalFiles = collectivePhotoObjectUrls.length;
+      if (!totalFiles) {
+        statusEl.textContent = 'Belum ada foto kolektif diunggah.';
+        return;
+      }
+      const students = appState.users.filter(u => u.role === 'siswa');
+      const matchedCount = students.filter(s => !!findCollectivePhoto(s)).length;
+      statusEl.textContent = `${totalFiles} foto dimuat • ${matchedCount} cocok dengan data siswa.`;
     }
     ['card-nis', 'card-nama', 'card-kelas', 'card-sekolah', 'card-theme'].forEach(id => {
       document.getElementById(id)?.addEventListener('input', syncIdCardPreview);
@@ -2718,21 +2870,45 @@ function hashPassword(raw) {
       document.getElementById('card-nis').value = s.nis || '';
       document.getElementById('card-nama').value = s.nama || '';
       document.getElementById('card-kelas').value = s.kelas || '';
+      const singleInput = document.getElementById('card-foto');
+      if (singleInput) singleInput.value = '';
+      const matchedPhoto = findCollectivePhoto(s);
+      applyPreviewPhotoSrc(matchedPhoto ? (matchedPhoto.dataUrl || matchedPhoto.objectUrl) : '');
       syncIdCardPreview();
     });
     document.getElementById('card-foto')?.addEventListener('change', e => {
       const file = e.target.files?.[0];
-      const img = document.getElementById('preview-foto');
-      const frame = document.getElementById('preview-foto-frame');
-      const placeholder = document.getElementById('preview-foto-placeholder');
-      if (!file || !img) return;
-      img.src = URL.createObjectURL(file);
-      img.classList.remove('hidden');
-      placeholder?.classList.add('hidden');
-      if (frame) {
-        frame.classList.remove('bg-white/15', 'border', 'border-white/25', 'w-16', 'h-20');
-        frame.classList.add('mt-7', 'w-12', 'h-14', 'has-photo');
+      if (!file) return;
+      applyPreviewPhotoSrc(URL.createObjectURL(file));
+    });
+    document.getElementById('card-foto-kolektif')?.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      let loaded = 0;
+      for (const file of files) {
+        const objectUrl = URL.createObjectURL(file);
+        collectivePhotoObjectUrls.push(objectUrl);
+        const dataUrl = await fileToDataUrl(file);
+        const entry = { file, objectUrl, dataUrl, name: file.name };
+        registerCollectivePhotoKeys(entry, file.name);
+        loaded++;
       }
+      updateCollectivePhotoStatus();
+      syncIdCardPreview();
+      showToast(`${loaded} foto kolektif berhasil dimuat.`, 'success');
+    });
+    document.getElementById('btn-clear-foto-kolektif')?.addEventListener('click', () => {
+      collectivePhotoMap.clear();
+      while (collectivePhotoObjectUrls.length) {
+        const url = collectivePhotoObjectUrls.pop();
+        try { URL.revokeObjectURL(url); } catch {}
+      }
+      const kolektifInput = document.getElementById('card-foto-kolektif');
+      if (kolektifInput) kolektifInput.value = '';
+      updateCollectivePhotoStatus();
+      const singleFile = document.getElementById('card-foto')?.files?.[0];
+      applyPreviewPhotoSrc(singleFile ? URL.createObjectURL(singleFile) : '');
+      showToast('Foto kolektif dihapus.', 'info');
     });
     document.getElementById('btn-print-card')?.addEventListener('click', () => { syncIdCardPreview(); window.print(); });
     document.getElementById('btn-download-card-jpg')?.addEventListener('click', () => {
@@ -2777,7 +2953,7 @@ function hashPassword(raw) {
       ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
       drawRoundRect(46, 38, 66, 66, 14);
       ctx.fill();
-      drawRoundRect(width - 252, 42, 206, 56, 28);
+      drawRoundRect(width - 252, 43, 206, 56, 28);
       ctx.fill();
       ctx.restore();
 
@@ -2794,30 +2970,36 @@ function hashPassword(raw) {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 18px Inter, system-ui, sans-serif';
-      ctx.fillText('KARTU PELAJAR', width - 149, 71);
+      ctx.fillText('KARTU PELAJAR', width - 149, 72);
 
-      // Kotak / Foto Siswa sejajar dengan baris NIS
-      const photoX = 46;
-      const photoW = 166;
-      const photoH = 224;
-      const previewFoto = document.getElementById('preview-foto');
-      const hasPhoto = !!(previewFoto && !previewFoto.classList.contains('hidden') && previewFoto.complete && previewFoto.naturalWidth > 0);
-
-      // Detail Nama, NIS, Kelas
-      const infoX = photoX + photoW + 38;
-      const infoMaxW = width - 46 - infoX;
+      // Identitas Nama, NIS, Kelas di atas
+      const infoX = 46;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 38px Inter, system-ui, sans-serif';
-      const namaLines = [nama.slice(0, 34)];
-      if (nama.length > 34) namaLines.push(nama.slice(34, 68));
-      namaLines.slice(0, 2).forEach((line, idx) => {
-        ctx.fillText(line, infoX, 174 + idx * 42);
-      });
+      ctx.font = '800 34px Inter, system-ui, sans-serif';
+      ctx.fillText(nama.slice(0, 42), infoX, 152);
 
-      const detailY = namaLines.length > 1 ? 268 : 236;
-      const photoY = detailY - 26;
+      ctx.font = '500 24px Inter, system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.fillText('NIS', infoX, 188);
+      ctx.fillText(':', infoX + 92, 188);
+      ctx.font = '700 24px Inter, system-ui, sans-serif';
+      ctx.fillText(nis.slice(0, 28), infoX + 114, 188);
+
+      ctx.font = '500 24px Inter, system-ui, sans-serif';
+      ctx.fillText('Kelas', infoX, 222);
+      ctx.fillText(':', infoX + 92, 222);
+      ctx.font = '700 24px Inter, system-ui, sans-serif';
+      ctx.fillText(kelas.slice(0, 28), infoX + 114, 222);
+
+      // Baris setelah Kelas: Foto (1.5cm x 2cm -> proporsi 3:4) & Kode QR
+      const photoX = 46;
+      const photoH = 212;
+      const photoW = Math.round(photoH * (1.5 / 2.0));
+      const photoY = 248;
+      const previewFoto = document.getElementById('preview-foto');
+      const hasPhoto = !!(previewFoto && !previewFoto.classList.contains('hidden') && previewFoto.complete && previewFoto.naturalWidth > 0);
 
       if (hasPhoto) {
         const ratio = Math.min(photoW / previewFoto.naturalWidth, photoH / previewFoto.naturalHeight);
@@ -2829,51 +3011,36 @@ function hashPassword(raw) {
       } else {
         ctx.save();
         ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-        drawRoundRect(photoX, photoY, photoW, photoH, 20);
+        drawRoundRect(photoX, photoY, photoW, photoH, 18);
         ctx.fill();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
         ctx.lineWidth = 3;
         ctx.stroke();
         ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-        ctx.font = 'bold 22px Inter, system-ui, sans-serif';
+        ctx.font = 'bold 20px Inter, system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('FOTO', photoX + photoW / 2, photoY + photoH / 2);
         ctx.restore();
       }
 
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      ctx.font = '500 28px Inter, system-ui, sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-      ctx.fillText('NIS', infoX, detailY);
-      ctx.fillText(':', infoX + 104, detailY);
-      ctx.font = '700 28px Inter, system-ui, sans-serif';
-      ctx.fillText(nis.slice(0, 24), infoX + 128, detailY);
-
-      ctx.font = '500 28px Inter, system-ui, sans-serif';
-      ctx.fillText('Kelas', infoX, detailY + 44);
-      ctx.fillText(':', infoX + 104, detailY + 44);
-      ctx.font = '700 28px Inter, system-ui, sans-serif';
-      ctx.fillText(kelas.slice(0, 24), infoX + 128, detailY + 44);
-
-      // Kotak & Kode QR sejajar dengan baris NIS
-      const qrBoxSize = 132;
+      // Kotak & Kode QR di kanan bawah (sejajar baris foto & label TA 2026/2027)
+      const qrBoxSize = 156;
       const qrBoxX = width - 46 - qrBoxSize;
-      const qrBoxY = detailY - 26;
+      const qrBoxY = photoY + photoH - qrBoxSize;
       ctx.fillStyle = '#ffffff';
       drawRoundRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 16);
       ctx.fill();
 
       const qrDataUrl = buildQrDataUrl(nis || '000000', 300);
       const drawQrFinish = () => {
-        // Footer
+        // Label di bawah foto & di bawah kode QR
         ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
         ctx.font = '500 20px Inter, system-ui, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('Scan kode QR untuk absensi', 46, height - 34);
+        ctx.fillText('TA 2026/2027', photoX, photoY + photoH + 30);
         ctx.textAlign = 'right';
-        ctx.fillText('TA 2026/2027', width - 46, height - 34);
+        ctx.fillText('Kode QR Absensi', qrBoxX + qrBoxSize, qrBoxY + qrBoxSize + 30);
 
         const safeNis = nis.replace(/[^a-zA-Z0-9_-]/g, '_') || 'siswa';
         const safeNama = nama.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'id-card';
@@ -2954,6 +3121,20 @@ function hashPassword(raw) {
       const cardH = 50;
       const doc = new jspdfLib({ orientation: 'landscape', unit: 'mm', format: [cardW, cardH] });
 
+      const collectiveDataUrls = new Map();
+      for (const s of targets) {
+        const matched = findCollectivePhoto(s);
+        if (matched) {
+          if (!matched.dataUrl && matched.file) {
+            matched.dataUrl = await fileToDataUrl(matched.file);
+          }
+          const normalized = await normalizePdfImageDataUrl(matched.dataUrl || matched.objectUrl);
+          if (normalized && normalized.dataUrl) {
+            collectiveDataUrls.set(normalizeNis(s.nis), normalized);
+          }
+        }
+      }
+
       targets.forEach((s, i) => {
         if (i > 0) doc.addPage([cardW, cardH], 'landscape');
 
@@ -2971,87 +3152,83 @@ function hashPassword(raw) {
         doc.setTextColor(255, 255, 255);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(5.8);
-        doc.text('ID', 7, 7.1, { align: 'center' });
-        doc.text(doc.splitTextToSize(sekolah, 48)[0] || sekolah, 11.2, 7.1);
+        doc.text('ID', 7, 7.2, { align: 'center' });
+        doc.text(doc.splitTextToSize(sekolah, 48)[0] || sekolah, 11.2, 7.2);
 
         doc.setFontSize(4.9);
-        doc.text('KARTU PELAJAR', cardW - 13.5, 6.8, { align: 'center' });
-        // Slot Foto Siswa (diperkecil & sejajar dengan baris NIS)
-        const photoX = 4.2;
-        const photoW = 13.2;
-        const photoH = 17.8;
-        const nisStr = String(s.nis || '-');
-        const hasStudentPhoto = !!(previewFotoDataUrl && (!students.length || nisStr === selectedNis));
+        doc.text('KARTU PELAJAR', cardW - 13.5, 7.2, { align: 'center' });
 
-        // Detail Nama, NIS, Kelas (lebar penuh agar nama tidak terpotong)
-        const infoX = photoX + photoW + 3.2;
-        const infoMaxW = cardW - infoX - 4.2;
+        // Identitas Nama, NIS, Kelas di atas
+        const leftMargin = 4.2;
+        const contentW = cardW - leftMargin * 2;
         doc.setTextColor(255, 255, 255);
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8.6);
-        const namaLines = doc.splitTextToSize(String(s.nama || '-'), infoMaxW).slice(0, 2);
-        doc.text(namaLines, infoX, 15.2);
+        doc.setFontSize(8.2);
+        const namaText = doc.splitTextToSize(String(s.nama || '-'), contentW)[0] || '-';
+        doc.text(namaText, leftMargin, 13.2);
 
-        const detailY = namaLines.length > 1 ? 23.4 : 20.6;
-        const photoY = detailY - 2.4;
+        const nisStr = String(s.nis || '-');
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(6.4);
+        doc.text('NIS', leftMargin, 17.2);
+        doc.text(':', leftMargin + 9.2, 17.2);
+        doc.setFont('helvetica', 'bold');
+        doc.text(doc.splitTextToSize(nisStr, contentW - 14)[0] || '-', leftMargin + 11.5, 17.2);
 
-        if (hasStudentPhoto) {
-          const fitW = 11.2;
-          const fitH = 14.5;
-          const fitX = photoX + (photoW - fitW) / 2;
-          const fitY = photoY + (photoH - fitH) / 2;
+        doc.setFont('helvetica', 'normal');
+        doc.text('Kelas', leftMargin, 21.0);
+        doc.text(':', leftMargin + 9.2, 21.0);
+        doc.setFont('helvetica', 'bold');
+        doc.text(doc.splitTextToSize(String(s.kelas || '-'), contentW - 14)[0] || '-', leftMargin + 11.5, 21.0);
+
+        // Baris setelah Kelas: Foto (1.5 cm x 2 cm = 15mm x 20mm) & Kode QR
+        const photoW = 15;
+        const photoH = 20;
+        const photoX = leftMargin;
+        const photoY = 23.4;
+        const collectivePhoto = collectiveDataUrls.get(normalizeNis(nisStr)) || null;
+        const hasStudentPhoto = !!(collectivePhoto || (previewFotoDataUrl && (!students.length || nisStr === selectedNis)));
+        const photoDataUrl = collectivePhoto ? collectivePhoto.dataUrl : previewFotoDataUrl;
+        const imgFormat = collectivePhoto ? collectivePhoto.format : 'PNG';
+
+        if (hasStudentPhoto && photoDataUrl) {
           try {
-            doc.addImage(previewFotoDataUrl, 'PNG', fitX, fitY, fitW, fitH);
+            doc.addImage(photoDataUrl, imgFormat, photoX, photoY, photoW, photoH);
           } catch {}
         } else {
           doc.setFillColor(255, 255, 255);
           doc.setGState?.(new doc.GState({ opacity: 0.16 }));
-          doc.roundedRect(photoX, photoY, photoW, photoH, 2, 2, 'F');
+          doc.roundedRect(photoX, photoY, photoW, photoH, 1.8, 1.8, 'F');
           doc.setGState?.(new doc.GState({ opacity: 1 }));
           doc.setDrawColor(255, 255, 255);
           doc.setLineWidth(0.3);
-          doc.roundedRect(photoX, photoY, photoW, photoH, 2, 2, 'S');
+          doc.roundedRect(photoX, photoY, photoW, photoH, 1.8, 1.8, 'S');
           doc.setFont('helvetica', 'bold');
           doc.setFontSize(5.2);
           doc.setTextColor(235, 240, 255);
           doc.text('FOTO', photoX + photoW / 2, photoY + photoH / 2 + 1.5, { align: 'center' });
         }
 
-        doc.setTextColor(255, 255, 255);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(6.5);
-        doc.text('NIS', infoX, detailY);
-        doc.text(':', infoX + 9.2, detailY);
-        doc.setFont('helvetica', 'bold');
-        doc.text(doc.splitTextToSize(nisStr, infoMaxW - 28)[0] || '-', infoX + 11.5, detailY);
-
-        const kelasY = detailY + 4.0;
-        doc.setFont('helvetica', 'normal');
-        doc.text('Kelas', infoX, kelasY);
-        doc.text(':', infoX + 9.2, kelasY);
-        doc.setFont('helvetica', 'bold');
-        doc.text(doc.splitTextToSize(String(s.kelas || '-'), infoMaxW - 28)[0] || '-', infoX + 11.5, kelasY);
-
-        // Kotak & Kode QR sejajar dengan baris NIS
-        const qrSize = 15.0;
-        const qrX = cardW - 4.2 - qrSize;
-        const qrY = detailY - 2.4;
+        // Kotak & Kode QR di kanan bawah (sejajar baris foto & label TA 2026/2027)
+        const qrSize = 16.5;
+        const qrX = cardW - leftMargin - qrSize;
+        const qrY = photoY + photoH - qrSize;
         doc.setFillColor(255, 255, 255);
         doc.roundedRect(qrX, qrY, qrSize, qrSize, 1.8, 1.8, 'F');
         const qrPng = buildQrPng(nisStr);
         if (qrPng) {
           try {
-            const pad = 1.3;
+            const pad = 1.2;
             doc.addImage(qrPng, 'PNG', qrX + pad, qrY + pad, qrSize - pad * 2, qrSize - pad * 2);
           } catch {}
         }
 
-        // Footer
+        // Label di bawah foto & di bawah kode QR
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(5.2);
         doc.setTextColor(235, 240, 255);
-        doc.text('Scan kode QR untuk absensi', 4.2, cardH - 3.2);
-        doc.text('TA 2026/2027', cardW - 4.2, cardH - 3.2, { align: 'right' });
+        doc.text('TA 2026/2027', photoX, photoY + photoH + 3.2);
+        doc.text('Kode QR Absensi', qrX + qrSize, qrY + qrSize + 3.2, { align: 'right' });
       });
 
       doc.save(`id-card-siswa-${getTodayISO()}.pdf`);
