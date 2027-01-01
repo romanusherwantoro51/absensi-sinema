@@ -92,8 +92,8 @@
       #id-card-preview.theme-slate {
         width: 85mm !important;
         max-width: 85mm !important;
-        height: 55mm !important;
-        min-height: 55mm !important;
+        height: 50mm !important;
+        min-height: 50mm !important;
         aspect-ratio: auto !important;
         padding: 3.2mm 4mm !important;
         border-radius: 3mm !important;
@@ -105,24 +105,24 @@
       #id-card-preview .id-card-body {
         flex-direction: column !important;
         align-items: stretch !important;
-        gap: 1.6mm !important;
+        gap: 1.4mm !important;
+        margin-top: 3.6mm !important;
       }
-      #id-card-preview .id-card-media-row {
+      #id-card-preview .id-card-identity-row {
         display: flex !important;
         align-items: flex-start !important;
         justify-content: space-between !important;
-        gap: 3mm !important;
+        gap: 2.5mm !important;
       }
-      #id-card-preview .id-card-media-col {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 0.8mm !important;
+      #id-card-preview .id-card-identity-text {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
       }
       #id-card-preview #preview-foto-frame,
       #id-card-preview #preview-foto-frame.has-photo {
         width: 15mm !important;
         height: 20mm !important;
-        margin-top: 0 !important;
+        margin-top: 2.8mm !important;
         flex-shrink: 0 !important;
       }
       #id-card-preview #preview-foto-frame.has-photo {
@@ -134,12 +134,29 @@
         width: 15mm !important;
         height: 15mm !important;
       }
+      #id-card-preview .id-card-qr-col {
+        margin-top: 2.8mm !important;
+      }
       #id-card-preview #qrcode-nis-label {
         display: none !important;
+      }
+      #id-card-preview .id-card-qr-label {
+        margin-top: 1.6mm !important;
       }
       #id-card-preview.theme-indigo { background-color: #4338ca !important; }
       #id-card-preview.theme-emerald { background-color: #047857 !important; }
       #id-card-preview.theme-slate { background-color: #0f172a !important; }
+      #id-card-preview #preview-sekolah {
+        overflow: visible !important;
+        text-overflow: clip !important;
+        white-space: normal !important;
+        font-size: 7.2pt !important;
+        line-height: 1.15 !important;
+      }
+      #id-card-preview .id-card-header-badge {
+        font-size: 6.2pt !important;
+        padding: 1.2mm 2.4mm !important;
+      }
       .no-print { display: none !important; }
     }
 
@@ -149,7 +166,8 @@
     .id-card-frame {
       width: 100%;
       max-width: 390px;
-      min-height: 246px;
+      min-height: 230px;
+      aspect-ratio: 85 / 50;
       border-radius: 14px;
       overflow: hidden;
       position: relative;
@@ -159,17 +177,18 @@
     @media (max-width: 639px) {
       .id-card-frame {
         max-width: 100%;
-        min-height: 228px;
+        min-height: 196px;
+        aspect-ratio: 85 / 50;
         padding: 12px !important;
         border-radius: 12px;
       }
       #id-card-preview #preview-foto-frame {
-        width: 48px !important;
-        height: 64px !important;
+        width: 52px !important;
+        height: 70px !important;
       }
       #id-card-preview #qrcode-container {
-        width: 48px !important;
-        height: 48px !important;
+        width: 52px !important;
+        height: 52px !important;
       }
     }
   </style>
@@ -642,43 +661,43 @@
 
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col items-center justify-center space-y-4 overflow-hidden">
               <div id="print-area" class="w-full flex justify-center overflow-x-auto">
-                <div id="id-card-preview" class="id-card-frame shadow-xl text-white p-4 flex flex-col justify-between gap-2 bg-gradient-to-br from-indigo-700 via-indigo-600 to-blue-700">
+                <div id="id-card-preview" class="id-card-frame shadow-xl text-white p-4 flex flex-col justify-between gap-2 bg-indigo-700">
                   <div class="flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
                     <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                       <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-white/20 flex items-center justify-center font-extrabold text-[10px] sm:text-[11px] shrink-0">ID</div>
                       <p id="preview-sekolah" class="text-[10px] sm:text-[11px] font-bold leading-tight truncate">SMPN 5 Singosari Satu Atap</p>
                     </div>
-                    <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-white/20 text-[8px] sm:text-[9px] font-bold tracking-wide shrink-0 whitespace-nowrap">KARTU PELAJAR</span>
+                    <span class="id-card-header-badge px-2.5 py-1 rounded-full bg-white/20 text-[8px] sm:text-[9px] font-bold tracking-wide shrink-0 whitespace-nowrap">KARTU PELAJAR</span>
                   </div>
 
-                  <div class="flex flex-col justify-between gap-2 my-0.5 id-card-body min-w-0">
-                    <div class="min-w-0 space-y-1">
-                      <p id="preview-nama" class="text-xs sm:text-sm font-extrabold leading-tight break-words">Aulia Rahmawati</p>
-                      <div class="grid grid-cols-[2.8rem_0.4rem_1fr] sm:grid-cols-[3.2rem_0.5rem_1fr] items-baseline text-[10px] sm:text-[11px] text-white/90">
-                        <span>NIS</span>
-                        <span class="text-center">:</span>
-                        <span id="preview-nis" class="font-semibold truncate">2026001</span>
-                      </div>
-                      <div class="grid grid-cols-[2.8rem_0.4rem_1fr] sm:grid-cols-[3.2rem_0.5rem_1fr] items-baseline text-[10px] sm:text-[11px] text-white/90">
-                        <span>Kelas</span>
-                        <span class="text-center">:</span>
-                        <span id="preview-kelas" class="font-semibold truncate">9A</span>
-                      </div>
-                    </div>
-
-                    <div class="flex items-end justify-between gap-2 sm:gap-3 id-card-media-row min-w-0">
-                      <div class="flex flex-col items-start gap-1 id-card-media-col min-w-0">
-                        <div id="preview-foto-frame" class="w-[57px] h-[76px] rounded-xl bg-white/15 border border-white/25 overflow-hidden shrink-0 flex items-center justify-center relative">
+                  <div class="flex flex-col justify-between gap-2 mt-7 sm:mt-8 id-card-body min-w-0 flex-1">
+                    <div class="flex items-start justify-between gap-2.5 sm:gap-3 id-card-identity-row min-w-0">
+                      <div class="flex flex-col items-start gap-1.5 shrink-0">
+                        <div id="preview-foto-frame" class="mt-2 sm:mt-2.5 w-[62px] h-[82px] rounded-xl bg-white/15 border border-white/25 overflow-hidden shrink-0 flex items-center justify-center relative">
                           <img id="preview-foto" alt="Foto Siswa" class="hidden relative z-10 w-full h-full object-cover object-center block mx-auto" onerror="this.classList.add('hidden')" />
                           <span id="preview-foto-placeholder" class="text-[10px] font-semibold text-white/75">FOTO</span>
                         </div>
-                        <span class="text-[8px] sm:text-[9px] text-white/80 leading-tight whitespace-nowrap">TA 2026/2027</span>
                       </div>
-                      <div class="flex flex-col items-end gap-1 id-card-media-col shrink-0">
-                        <div class="bg-white rounded-xl p-1 shrink-0 flex flex-col items-center justify-center shadow-sm">
-                          <div id="qrcode-container" class="w-[57px] h-[57px] flex items-center justify-center"></div>
+
+                      <div class="flex-1 min-w-0 space-y-1 pt-0.5 id-card-identity-text">
+                        <p id="preview-nama" class="text-xs sm:text-[15px] font-extrabold leading-tight break-words mb-1.5">Aulia Rahmawati</p>
+                        <div class="grid grid-cols-[2.7rem_0.4rem_1fr] sm:grid-cols-[3.1rem_0.45rem_1fr] items-baseline text-[10px] sm:text-[12px] text-white/95">
+                          <span>NIS</span>
+                          <span class="text-center">:</span>
+                          <span id="preview-nis" class="font-bold truncate">2026001</span>
                         </div>
-                        <span class="text-[8px] sm:text-[9px] text-white/80 leading-tight text-right whitespace-nowrap">Kode QR Absensi</span>
+                        <div class="grid grid-cols-[2.7rem_0.4rem_1fr] sm:grid-cols-[3.1rem_0.45rem_1fr] items-baseline text-[10px] sm:text-[12px] text-white/95">
+                          <span>Kelas</span>
+                          <span class="text-center">:</span>
+                          <span id="preview-kelas" class="font-bold truncate">9A</span>
+                        </div>
+                      </div>
+
+                      <div class="flex flex-col items-end gap-1.5 shrink-0 pt-4 sm:pt-5 mt-2 sm:mt-2.5 id-card-qr-col">
+                        <div class="bg-white rounded-xl p-1 shrink-0 flex flex-col items-center justify-center shadow-sm">
+                          <div id="qrcode-container" class="w-[62px] h-[62px] flex items-center justify-center"></div>
+                        </div>
+                        <span class="id-card-qr-label mt-1.5 sm:mt-2 text-[8px] sm:text-[9px] text-white/90 leading-tight text-right whitespace-nowrap">Kode QR Absensi</span>
                       </div>
                     </div>
                   </div>
@@ -2682,10 +2701,10 @@ function hashPassword(raw) {
     // ID Card & Modals
     function getIdCardThemeClasses(theme) {
       const themeClass = theme === 'emerald' ? 'theme-emerald' : theme === 'slate' ? 'theme-slate' : 'theme-indigo';
-      return 'id-card-frame shadow-xl text-white p-4 flex flex-col justify-between bg-gradient-to-br ' + themeClass + ' ' + (
-        theme === 'emerald' ? 'from-emerald-700 via-teal-600 to-cyan-700' :
-        theme === 'slate' ? 'from-slate-900 via-slate-800 to-zinc-700' :
-        'from-indigo-700 via-indigo-600 to-blue-700'
+      return 'id-card-frame shadow-xl text-white p-4 flex flex-col justify-between ' + themeClass + ' ' + (
+        theme === 'emerald' ? 'bg-emerald-700' :
+        theme === 'slate' ? 'bg-slate-900' :
+        'bg-indigo-700'
       );
     }
     function getStudentsBySelectedIdCardClass() {
@@ -2782,7 +2801,7 @@ function hashPassword(raw) {
         img.classList.add('hidden');
         placeholder?.classList.remove('hidden');
         frame?.classList.remove('has-photo');
-        frame?.classList.add('bg-white/15', 'border', 'border-white/25', 'w-[57px]', 'h-[76px]');
+        frame?.classList.add('bg-white/15', 'border', 'border-white/25', 'w-[62px]', 'h-[82px]');
         return;
       }
       img.src = src;
@@ -2790,7 +2809,7 @@ function hashPassword(raw) {
       placeholder?.classList.add('hidden');
       if (frame) {
         frame.classList.remove('bg-white/15', 'border', 'border-white/25');
-        frame.classList.add('w-[57px]', 'h-[76px]', 'has-photo');
+        frame.classList.add('w-[62px]', 'h-[82px]', 'has-photo');
       }
     }
     function registerCollectivePhotoKeys(entry, rawName) {
@@ -2944,7 +2963,7 @@ function hashPassword(raw) {
 
       const canvas = document.createElement('canvas');
       const width = 1012;
-      const height = 536;
+      const height = 596;
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext('2d');
@@ -2961,70 +2980,49 @@ function hashPassword(raw) {
         ctx.closePath();
       };
 
-      // Latar 1 warna solid sesuai tema
+      // Latar 1 warna solid sesuai tema (sama dengan PDF Kolektif)
       ctx.fillStyle = palette;
       ctx.fillRect(0, 0, width, height);
 
       // Header: ikon ID + nama sekolah + badge KARTU PELAJAR
       ctx.save();
       ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-      drawRoundRect(46, 38, 66, 66, 14);
+      drawRoundRect(50, 39, 66, 66, 14);
       ctx.fill();
-      drawRoundRect(width - 252, 43, 206, 56, 28);
+      drawRoundRect(width - 270, 43, 220, 59, 29.5);
       ctx.fill();
       ctx.restore();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 26px Inter, system-ui, sans-serif';
+      ctx.font = 'bold 28px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('ID', 79, 72);
-
+      ctx.fillText('ID', 83, 73);
       ctx.textAlign = 'left';
-      ctx.font = 'bold 28px Inter, system-ui, sans-serif';
-      ctx.fillText(sekolah.slice(0, 42), 128, 72);
-
+      ctx.fillText(sekolah.slice(0, 34), 132, 73);
+      ctx.font = 'bold 21px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 18px Inter, system-ui, sans-serif';
-      ctx.fillText('KARTU PELAJAR', width - 149, 72);
+      ctx.fillText('KARTU PELAJAR', width - 160, 73);
 
-      // Identitas Nama, NIS, Kelas di atas
-      const infoX = 46;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 34px Inter, system-ui, sans-serif';
-      ctx.fillText(nama.slice(0, 42), infoX, 152);
-
-      ctx.font = '500 24px Inter, system-ui, sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-      ctx.fillText('NIS', infoX, 188);
-      ctx.fillText(':', infoX + 92, 188);
-      ctx.font = '700 24px Inter, system-ui, sans-serif';
-      ctx.fillText(nis.slice(0, 28), infoX + 114, 188);
-
-      ctx.font = '500 24px Inter, system-ui, sans-serif';
-      ctx.fillText('Kelas', infoX, 222);
-      ctx.fillText(':', infoX + 92, 222);
-      ctx.font = '700 24px Inter, system-ui, sans-serif';
-      ctx.fillText(kelas.slice(0, 28), infoX + 114, 222);
-
-      // Baris setelah Kelas: Foto (1.5cm x 2cm -> proporsi 3:4) & Kode QR
-      const photoX = 46;
-      const photoH = 212;
-      const photoW = Math.round(photoH * (1.5 / 2.0));
-      const photoY = 248;
+      // Baris setelah Header: Foto di kiri, Nama + NIS + Kelas di tengah, Kode QR di kanan
+      const photoX = 50;
+      const photoW = 178;
+      const photoH = 238;
+      const photoY = 239;
       const previewFoto = document.getElementById('preview-foto');
       const hasPhoto = !!(previewFoto && !previewFoto.classList.contains('hidden') && previewFoto.complete && previewFoto.naturalWidth > 0);
 
       if (hasPhoto) {
-        const ratio = Math.min(photoW / previewFoto.naturalWidth, photoH / previewFoto.naturalHeight);
+        ctx.save();
+        drawRoundRect(photoX, photoY, photoW, photoH, 16);
+        ctx.clip();
+        const ratio = Math.max(photoW / previewFoto.naturalWidth, photoH / previewFoto.naturalHeight);
         const drawW = previewFoto.naturalWidth * ratio;
         const drawH = previewFoto.naturalHeight * ratio;
         const drawX = photoX + (photoW - drawW) / 2;
         const drawY = photoY + (photoH - drawH) / 2;
         ctx.drawImage(previewFoto, drawX, drawY, drawW, drawH);
+        ctx.restore();
       } else {
         ctx.save();
         ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
@@ -3033,31 +3031,49 @@ function hashPassword(raw) {
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
         ctx.lineWidth = 3;
         ctx.stroke();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-        ctx.font = 'bold 20px Inter, system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.font = 'bold 22px Inter, system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('FOTO', photoX + photoW / 2, photoY + photoH / 2);
         ctx.restore();
       }
 
-      // Kotak & Kode QR di kanan bawah (sejajar baris foto & label TA 2026/2027)
-      const qrBoxSize = 156;
-      const qrBoxX = width - 46 - qrBoxSize;
-      const qrBoxY = photoY + photoH - qrBoxSize;
+      const qrBoxSize = 196;
+      const qrBoxX = width - 50 - qrBoxSize;
+      const qrBoxY = photoY + 62;
       ctx.fillStyle = '#ffffff';
-      drawRoundRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 16);
+      drawRoundRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 18);
       ctx.fill();
 
-      const qrDataUrl = buildQrDataUrl(nis || '000000', 300);
+      // Nama, NIS & Kelas sejajar di kolom tengah (sejajar baris atas Foto & Kode QR)
+      const metaX = photoX + photoW + 31;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 36px Inter, system-ui, sans-serif';
+      ctx.fillText(nama.slice(0, 30), metaX, photoY + 40);
+
+      ctx.font = '500 28px Inter, system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.fillText('NIS', metaX, photoY + 95);
+      ctx.fillText(':', metaX + 102, photoY + 95);
+      ctx.font = '700 28px Inter, system-ui, sans-serif';
+      ctx.fillText(nis.slice(0, 22), metaX + 128, photoY + 95);
+
+      ctx.font = '500 28px Inter, system-ui, sans-serif';
+      ctx.fillText('Kelas', metaX, photoY + 145);
+      ctx.fillText(':', metaX + 102, photoY + 145);
+      ctx.font = '700 28px Inter, system-ui, sans-serif';
+      ctx.fillText(kelas.slice(0, 22), metaX + 128, photoY + 145);
+
+      const qrDataUrl = buildQrDataUrl(nis || '000000', 320);
       const drawQrFinish = () => {
-        // Label di bawah foto & di bawah kode QR
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.font = '500 20px Inter, system-ui, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('TA 2026/2027', photoX, photoY + photoH + 30);
+        // Label di bawah kode QR (Kode QR Absensi naik 1 baris)
+        ctx.fillStyle = 'rgba(235, 240, 255, 0.95)';
+        ctx.font = '500 22px Inter, system-ui, sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText('Kode QR Absensi', qrBoxX + qrBoxSize, qrBoxY + qrBoxSize + 30);
+        ctx.fillText('Kode QR Absensi', qrBoxX + qrBoxSize, qrBoxY + qrBoxSize + 44);
 
         const safeNis = nis.replace(/[^a-zA-Z0-9_-]/g, '_') || 'siswa';
         const safeNama = nama.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'id-card';
@@ -3071,7 +3087,7 @@ function hashPassword(raw) {
       if (qrDataUrl) {
         const qrImg = new Image();
         qrImg.onload = () => {
-          ctx.drawImage(qrImg, qrBoxX + 12, qrBoxY + 12, qrBoxSize - 24, qrBoxSize - 24);
+          ctx.drawImage(qrImg, qrBoxX + 14, qrBoxY + 14, qrBoxSize - 28, qrBoxSize - 28);
           drawQrFinish();
         };
         qrImg.onerror = drawQrFinish;
@@ -3171,38 +3187,16 @@ function hashPassword(raw) {
         doc.setFontSize(5.8);
         doc.text('ID', 7, 7.2, { align: 'center' });
         doc.text(doc.splitTextToSize(sekolah, 48)[0] || sekolah, 11.2, 7.2);
-
-        doc.setFontSize(4.9);
-        doc.text('KARTU PELAJAR', cardW - 13.5, 7.2, { align: 'center' });
-
-        // Identitas Nama, NIS, Kelas di atas
+        doc.setFontSize(5.1);
+        doc.text('KARTU PELAJAR', cardW - 13.5, 6.9, { align: 'center' });
         const leftMargin = 4.2;
-        const contentW = cardW - leftMargin * 2;
-        doc.setTextColor(255, 255, 255);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8.2);
-        const namaText = doc.splitTextToSize(String(s.nama || '-'), contentW)[0] || '-';
-        doc.text(namaText, leftMargin, 13.2);
 
-        const nisStr = String(s.nis || '-');
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(6.4);
-        doc.text('NIS', leftMargin, 17.2);
-        doc.text(':', leftMargin + 9.2, 17.2);
-        doc.setFont('helvetica', 'bold');
-        doc.text(doc.splitTextToSize(nisStr, contentW - 14)[0] || '-', leftMargin + 11.5, 17.2);
-
-        doc.setFont('helvetica', 'normal');
-        doc.text('Kelas', leftMargin, 21.0);
-        doc.text(':', leftMargin + 9.2, 21.0);
-        doc.setFont('helvetica', 'bold');
-        doc.text(doc.splitTextToSize(String(s.kelas || '-'), contentW - 14)[0] || '-', leftMargin + 11.5, 21.0);
-
-        // Baris setelah Kelas: Foto (1.5 cm x 2 cm = 15mm x 20mm) & Kode QR
+        // Baris setelah Header: Foto di kiri, Nama + NIS + Kelas di tengah, Kode QR di kanan
         const photoW = 15;
         const photoH = 20;
         const photoX = leftMargin;
-        const photoY = 23.4;
+        const photoY = 20.4;
+        const nisStr = String(s.nis || '-');
         const collectivePhoto = collectiveDataUrls.get(normalizeNis(nisStr)) || null;
         const hasStudentPhoto = !!(collectivePhoto || (previewFotoDataUrl && (!students.length || nisStr === selectedNis)));
         const photoDataUrl = collectivePhoto ? collectivePhoto.dataUrl : previewFotoDataUrl;
@@ -3226,10 +3220,10 @@ function hashPassword(raw) {
           doc.text('FOTO', photoX + photoW / 2, photoY + photoH / 2 + 1.5, { align: 'center' });
         }
 
-        // Kotak & Kode QR di kanan bawah (sejajar baris foto & label TA 2026/2027)
+        // Kotak & Kode QR di kanan turun satu baris sejajar baris NIS
         const qrSize = 16.5;
         const qrX = cardW - leftMargin - qrSize;
-        const qrY = photoY + photoH - qrSize;
+        const qrY = photoY + 5.2;
         doc.setFillColor(255, 255, 255);
         doc.roundedRect(qrX, qrY, qrSize, qrSize, 1.8, 1.8, 'F');
         const qrPng = buildQrPng(nisStr);
@@ -3240,12 +3234,34 @@ function hashPassword(raw) {
           } catch {}
         }
 
-        // Label di bawah foto & di bawah kode QR
+        // Nama, NIS & Kelas di kolom tengah sejajar baris atas Foto & Kode QR
+        const metaX = photoX + photoW + 2.6;
+        const metaW = Math.max(12, qrX - metaX - 2);
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.2);
+        const namaText = doc.splitTextToSize(String(s.nama || '-'), metaW)[0] || '-';
+        doc.text(namaText, metaX, 18.2);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(6.5);
+        doc.text('NIS', metaX, 22.8);
+        doc.text(':', metaX + 8.6, 22.8);
+        doc.setFont('helvetica', 'bold');
+        doc.text(doc.splitTextToSize(nisStr, metaW - 11.5)[0] || '-', metaX + 10.8, 22.8);
+
+        doc.setFont('helvetica', 'normal');
+        doc.text('Kelas', metaX, 27.0);
+        doc.text(':', metaX + 8.6, 27.0);
+        doc.setFont('helvetica', 'bold');
+        doc.text(doc.splitTextToSize(String(s.kelas || '-'), metaW - 11.5)[0] || '-', metaX + 10.8, 27.0);
+
+        // Label di bawah foto & di bawah kode QR (Kode QR Absensi naik 1 baris)
+        // Label di bawah kode QR (Kode QR Absensi naik 1 baris)
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(5.2);
         doc.setTextColor(235, 240, 255);
-        doc.text('TA 2026/2027', photoX, photoY + photoH + 3.2);
-        doc.text('Kode QR Absensi', qrX + qrSize, qrY + qrSize + 3.2, { align: 'right' });
+        doc.text('Kode QR Absensi', qrX + qrSize, qrY + qrSize + 3.6, { align: 'right' });
       });
 
       doc.save(`id-card-siswa-${getTodayISO()}.pdf`);
