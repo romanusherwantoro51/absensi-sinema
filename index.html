@@ -118,11 +118,19 @@
         flex: 1 1 auto !important;
         min-width: 0 !important;
       }
+      #id-card-preview #preview-nama {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        overflow-wrap: anywhere !important;
+        font-size: 7.8pt !important;
+        line-height: 1.15 !important;
+      }
       #id-card-preview #preview-foto-frame,
       #id-card-preview #preview-foto-frame.has-photo {
         width: 15mm !important;
         height: 20mm !important;
-        margin-top: 2.8mm !important;
+        margin-top: 6.2mm !important;
         flex-shrink: 0 !important;
       }
       #id-card-preview #preview-foto-frame.has-photo {
@@ -673,7 +681,7 @@
                   <div class="flex flex-col justify-between gap-2 mt-7 sm:mt-8 id-card-body min-w-0 flex-1">
                     <div class="flex items-start justify-between gap-2.5 sm:gap-3 id-card-identity-row min-w-0">
                       <div class="flex flex-col items-start gap-1.5 shrink-0">
-                        <div id="preview-foto-frame" class="mt-2 sm:mt-2.5 w-[62px] h-[82px] rounded-xl bg-white/15 border border-white/25 overflow-hidden shrink-0 flex items-center justify-center relative">
+                        <div id="preview-foto-frame" class="mt-6 sm:mt-7 w-[62px] h-[82px] rounded-xl bg-white/15 border border-white/25 overflow-hidden shrink-0 flex items-center justify-center relative">
                           <img id="preview-foto" alt="Foto Siswa" class="hidden relative z-10 w-full h-full object-cover object-center block mx-auto" onerror="this.classList.add('hidden')" />
                           <span id="preview-foto-placeholder" class="text-[10px] font-semibold text-white/75">FOTO</span>
                         </div>
@@ -1189,6 +1197,7 @@ function hashPassword(raw) {
     const WINDOW_CONFIG_PREFIX = 'EDUSCAN_GAS_CFG_V3:';
     const COOKIE_CONFIG_KEY = 'eduscan_gas_cfg_v3';
     const CONFIG_HASH_PREFIX = '#eduscan_cfg=';
+    const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxyqgqy6jhQibuITivaOWzzAWN5SPX4B33iGRAKLy8nBKQ9Mq7WlfXfl1PIXYyp8I8nmg/exec';
     const IDB_NAME = 'eduscan_gas_db_v3';
     const IDB_STORE = 'config';
     const IDB_STATE_STORE = 'state';
@@ -1272,6 +1281,12 @@ function hashPassword(raw) {
         } catch {
           parsed = null;
         }
+      }
+
+      const builtinUrl = normalizeGasExecUrl(DEFAULT_GAS_WEB_APP_URL || '');
+      if (builtinUrl) {
+        const chosenUrl = (parsed && parsed.gasUrl) ? normalizeGasExecUrl(parsed.gasUrl) : builtinUrl;
+        return { mode: 'gas', gasUrl: chosenUrl || builtinUrl };
       }
 
       if (!parsed || typeof parsed !== 'object') return { mode: 'demo', gasUrl: '' };
@@ -1568,6 +1583,16 @@ function hashPassword(raw) {
       return str.slice(0, 8);
     }
 
+    function getSessionBadgeClass(session) {
+      const val = String(session || '').trim().toLowerCase();
+      if (val === 'masuk') return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300';
+      if (val === 'pulang') return 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300';
+      if (val === 'sakit') return 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300';
+      if (val === 'izin') return 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300';
+      if (val === 'tanpa keterangan' || val === 'alpha') return 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300';
+      return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+    }
+
     function normalizeAttendanceList(list) {
       if (!Array.isArray(list)) return [];
       const seenDailyKeys = new Set();
@@ -1673,7 +1698,8 @@ function hashPassword(raw) {
 
     function updateModeBadges() {
       const isNative = hasNativeGasBridge();
-      const connected = isNative || (appConfig.mode === 'gas' && !!appConfig.gasUrl);
+      const builtinUrl = normalizeGasExecUrl(DEFAULT_GAS_WEB_APP_URL || '');
+      const connected = isNative || !!builtinUrl || (appConfig.mode === 'gas' && !!appConfig.gasUrl);
       const dotClass = connected ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-500';
       const dot = document.getElementById('mode-dot');
       const label = document.getElementById('mode-label');
@@ -1686,7 +1712,7 @@ function hashPassword(raw) {
       if (hasNativeGasBridge()) {
         const nativeRes = await callNativeGas(payload);
         if (nativeRes && !nativeRes.__emptyNative) return nativeRes;
-        const fallbackUrl = normalizeGasExecUrl(appConfig.gasUrl);
+        const fallbackUrl = normalizeGasExecUrl(appConfig.gasUrl || DEFAULT_GAS_WEB_APP_URL);
         if (fallbackUrl && /\/exec(\?|$)/i.test(fallbackUrl)) {
           try {
             const sep = fallbackUrl.includes('?') ? '&' : '?';
@@ -1698,7 +1724,7 @@ function hashPassword(raw) {
         return { ok: false, error: (nativeRes && nativeRes.error) || 'Respons kosong dari GAS.' };
       }
 
-      const baseUrl = normalizeGasExecUrl(appConfig.gasUrl);
+      const baseUrl = normalizeGasExecUrl(appConfig.gasUrl || DEFAULT_GAS_WEB_APP_URL);
       if (!baseUrl) throw new Error('URL GAS belum diatur.');
       if (!/\/exec(\?|$)/i.test(baseUrl)) throw new Error('Gunakan URL Web App Google Apps Script berakhiran /exec.');
       const sep = baseUrl.includes('?') ? '&' : '?';
@@ -1775,10 +1801,12 @@ function hashPassword(raw) {
       }
     }
 
-    function getSessionBadgeClass(session) {
-      if (session === 'Masuk') return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300';
-      if (session === 'Pulang') return 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300';
-      return 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300';
+    function getEffectiveGasUrl() {
+      return normalizeGasExecUrl(appConfig.gasUrl || DEFAULT_GAS_WEB_APP_URL);
+    }
+
+    function isGasConfigured() {
+      return hasNativeGasBridge() || (appConfig.mode === 'gas' && !!getEffectiveGasUrl()) || !!normalizeGasExecUrl(DEFAULT_GAS_WEB_APP_URL);
     }
 
     async function recordAttendance(rawNis, overrideSession = null) {
@@ -1832,6 +1860,8 @@ function hashPassword(raw) {
         showToast(`Absensi ${session}: ${student.nama}`, 'success');
 
         if (hasNativeGasBridge() || (appConfig.mode === 'gas' && appConfig.gasUrl)) {
+          enqueueGasSync({ action: 'recordAttendance', nis: String(student.nis), session, status: session }, student.nama);
+        } else if (isGasConfigured()) {
           enqueueGasSync({ action: 'recordAttendance', nis: String(student.nis), session, status: session }, student.nama);
         }
       } finally {
@@ -2352,7 +2382,7 @@ function hashPassword(raw) {
       if (btnText) btnText.textContent = 'Memverifikasi...';
 
       try {
-        if (hasNativeGasBridge() || (appConfig.mode === 'gas' && appConfig.gasUrl)) {
+        if (isGasConfigured()) {
           const res = await callGasApi({ action: 'login', role, username: id, password });
           if (!res || !res.ok || !res.user) return showToast((res && res.error) || 'Login gagal.', 'error');
           applySyncedData(res);
@@ -2409,7 +2439,7 @@ function hashPassword(raw) {
       input.value = '';
     });
     document.getElementById('btn-sync-absen')?.addEventListener('click', async () => {
-      if (hasNativeGasBridge() || (appConfig.mode === 'gas' && appConfig.gasUrl)) {
+      if (isGasConfigured()) {
         try {
           const res = await callGasApi({ action: 'init' }, true);
           applySyncedData(res);
@@ -2517,7 +2547,7 @@ function hashPassword(raw) {
     document.getElementById('btn-commit-import-students')?.addEventListener('click', async () => {
       const valid = pendingImportStudents.filter(s => s.nis && s.nama && s.username && s.password.length >= 6);
       if (!valid.length) return showToast('Pastikan NIS, Nama, Username, dan Password (>=6) terisi.', 'error');
-      if (hasNativeGasBridge() || (appConfig.mode === 'gas' && appConfig.gasUrl)) {
+      if (isGasConfigured()) {
         try {
           const res = await callGasApi({ action: 'bulkImportStudents', students: valid });
           if (!res.ok) return showToast(res.error || 'Gagal impor.', 'error');
@@ -2525,843 +2555,664 @@ function hashPassword(raw) {
           showToast(`Impor selesai: ${res.added} akun ditambahkan.`, 'success');
         } catch (err) { return showToast('Error GAS: ' + err.message, 'error'); }
       } else {
+        const existingUsers = new Set(appState.users.map(u => String(u.username || '').toLowerCase()));
+        const existingNis = new Set(appState.users.filter(u => u.role === 'siswa').map(u => normalizeNis(u.nis)));
         let added = 0;
         valid.forEach(s => {
-          if (!appState.users.some(u => u.role === 'siswa' && (u.username.toLowerCase() === s.username.toLowerCase() || normalizeNis(u.nis) === normalizeNis(s.nis)))) {
-            appState.users.push({ ...s, rawPass: s.password }); added++;
-          }
+          if (existingUsers.has(s.username.toLowerCase()) || existingNis.has(normalizeNis(s.nis))) return;
+          appState.users.push({ role: 'siswa', nis: s.nis, nama: s.nama, kelas: s.kelas, username: s.username, rawPass: s.password });
+          existingUsers.add(s.username.toLowerCase());
+          existingNis.add(normalizeNis(s.nis));
+          added++;
         });
         saveState();
-        showToast(`Impor selesai: ${added} akun baru.`, 'success');
+        populateClassFilters();
+        renderStudentsTable();
+        renderStudentSelect();
+        updateKPIs();
+        renderUnattendedStudentsTable();
+        showToast(`Impor selesai: ${added} akun ditambahkan.`, 'success');
       }
       pendingImportStudents = [];
+      const inp = document.getElementById('input-excel-students');
+      if (inp) inp.value = '';
       document.getElementById('excel-preview-box')?.classList.add('hidden');
-      populateClassFilters(); renderStudentsTable(); renderStudentSelect(); updateKPIs();
     });
 
-    // Rekap events
-    document.querySelectorAll('.period-btn').forEach(btn => btn.addEventListener('click', () => {
-      rekapPeriod = btn.dataset.period || 'harian';
-      document.querySelectorAll('.period-btn').forEach(b => {
-        b.className = b === btn ? 'period-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 shadow-sm' : 'period-btn px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400';
-      });
-      renderRekap();
-    }));
-    ['rekap-month-filter', 'rekap-year-filter', 'rekap-class-filter'].forEach(id => document.getElementById(id)?.addEventListener('change', renderRekap));
-    document.getElementById('btn-download-rekap-pdf')?.addEventListener('click', () => {
-      const jspdfLib = window.jspdf && window.jspdf.jsPDF;
-      if (!jspdfLib) return showToast('Library jsPDF belum termuat.', 'error');
-      const formatDateDMY = isoDate => {
-        const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        return m ? `${m[3]}-${m[2]}-${m[1]}` : String(isoDate || '');
-      };
-      const records = getFilteredRekapRecords();
-      const schoolName = (document.getElementById('card-sekolah')?.value || 'SMPN 5 Singosari Satu Atap').trim() || 'SMPN 5 Singosari Satu Atap';
-      const selectedMonth = document.getElementById('rekap-month-filter')?.value || getTodayISO().slice(5, 7);
-      const selectedYear = document.getElementById('rekap-year-filter')?.value || getTodayISO().slice(0, 4);
-      const todayISO = getTodayISO();
-      const weekAgoISO = getDaysAgoISO(6);
-      const periodLabel = rekapPeriod === 'harian'
-        ? `Harian (${formatDateDMY(todayISO)})`
-        : rekapPeriod === 'mingguan'
-          ? `Mingguan (${formatDateDMY(weekAgoISO)} s/d ${formatDateDMY(todayISO)})`
-          : `Bulanan (${getMonthNameId(selectedMonth)} ${selectedYear})`;
-
-      const doc = new jspdfLib({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const pageHeight = doc.internal.pageSize.getHeight();
-      const margin = 36;
-
-      const drawHeader = () => {
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(14);
-        doc.text(schoolName, margin, 42);
-        doc.setFontSize(11);
-        doc.text(`Rekap Absensi Siswa — ${periodLabel}`, margin, 60);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
-        doc.text(`Dicetak: ${formatDateDMY(todayISO)} • Total Catatan: ${records.length}`, margin, 75);
-      };
-
-      drawHeader();
-
-      const map = new Map();
-      records.forEach(rec => {
-        const key = normalizeNis(rec.nis) || String(rec.nama || '').toLowerCase();
-        if (!map.has(key)) {
-          map.set(key, {
-            nis: String(rec.nis || '-'),
-            nama: String(rec.nama || '-'),
-            kelas: String(rec.kelas || '-'),
-            masuk: 0,
-            sakit: 0,
-            izin: 0,
-            alpha: 0
-          });
-        }
-        const entry = map.get(key);
-        if (rec.session === 'Masuk') entry.masuk++;
-        else if (rec.session === 'Sakit') entry.sakit++;
-        else if (rec.session === 'Izin') entry.izin++;
-        else if (rec.session === 'Tanpa Keterangan') entry.alpha++;
-      });
-      const rows = Array.from(map.values()).sort((a, b) => String(a.nama).localeCompare(String(b.nama), 'id'));
-
-      const columns = [
-        { label: 'NIS', width: 64, align: 'left' },
-        { label: 'Nama Siswa', width: 158, align: 'left' },
-        { label: 'Kelas', width: 76, align: 'left' },
-        { label: 'Masuk', width: 48, align: 'center' },
-        { label: 'Sakit', width: 44, align: 'center' },
-        { label: 'Izin', width: 44, align: 'center' },
-        { label: 'Tanpa Keterangan', width: 89, align: 'center' }
-      ];
-      const tableWidth = columns.reduce((sum, c) => sum + c.width, 0);
-      const rowHeight = 22;
-      const headerHeight = 24;
-      let y = 94;
-
-      const drawTableHeader = () => {
-        doc.setFillColor(30, 58, 138);
-        doc.rect(margin, y, tableWidth, headerHeight, 'F');
-        doc.setDrawColor(203, 213, 225);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8.5);
-        doc.setTextColor(255, 255, 255);
-        let x = margin;
-        columns.forEach(col => {
-          doc.rect(x, y, col.width, headerHeight, 'S');
-          const tx = col.align === 'center' ? x + col.width / 2 : x + 6;
-          doc.text(col.label, tx, y + 15, { align: col.align, maxWidth: col.width - 8 });
-          x += col.width;
-        });
-        y += headerHeight;
-        doc.setTextColor(15, 23, 42);
-      };
-
-      drawTableHeader();
-
-      if (!rows.length) {
-        doc.setFont('helvetica', 'italic');
-        doc.setFontSize(9.5);
-        doc.setTextColor(100, 116, 139);
-        doc.rect(margin, y, tableWidth, rowHeight + 4, 'S');
-        doc.text('Tidak ada data rekap pada periode ini.', pageWidth / 2, y + 16, { align: 'center' });
-      } else {
-        rows.forEach((r, idx) => {
-          if (y + rowHeight > pageHeight - 36) {
-            doc.addPage();
-            y = 94;
-            drawHeader();
-            drawTableHeader();
-          }
-          if (idx % 2 === 1) {
-            doc.setFillColor(248, 250, 252);
-            doc.rect(margin, y, tableWidth, rowHeight, 'F');
-          }
-          doc.setDrawColor(203, 213, 225);
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(8.5);
-          doc.setTextColor(15, 23, 42);
-
-          const values = [r.nis, r.nama, r.kelas, String(r.masuk), String(r.sakit), String(r.izin), String(r.alpha)];
-          let x = margin;
-          columns.forEach((col, cIdx) => {
-            doc.rect(x, y, col.width, rowHeight, 'S');
-            const val = values[cIdx];
-            const tx = col.align === 'center' ? x + col.width / 2 : x + 6;
-            doc.text(doc.splitTextToSize(val, col.width - 10)[0] || '', tx, y + 14, { align: col.align });
-            x += col.width;
-          });
-          y += rowHeight;
-        });
-      }
-
-      doc.save(`rekap-absensi-${rekapPeriod}.pdf`);
-      showToast('PDF rekap berhasil diunduh.', 'success');
-    });
-
-    // GAS Code tab
-    document.getElementById('btn-toggle-gas-code')?.addEventListener('click', () => {
-      const box = document.getElementById('gas-code-collapse');
-      const btn = document.getElementById('btn-toggle-gas-code');
-      const hidden = box?.classList.toggle('hidden');
-      if (btn) { btn.textContent = hidden ? 'Buka Kode' : 'Tutup Kode'; btn.setAttribute('aria-expanded', String(!hidden)); }
-    });
-    document.getElementById('btn-export-csv')?.addEventListener('click', () => {
-      showToast('Fitur Export CSV telah dihapus.', 'info');
-    });
-    document.getElementById('btn-copy-gas')?.addEventListener('click', () => {
-      const code = document.getElementById('gas-code-block')?.textContent || '';
-      const ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast('Code.gs disalin.', 'success'); } catch { showToast('Gagal menyalin.', 'error'); }
-      ta.remove();
-    });
-
-    // ID Card & Modals
-    function getIdCardThemeClasses(theme) {
-      const themeClass = theme === 'emerald' ? 'theme-emerald' : theme === 'slate' ? 'theme-slate' : 'theme-indigo';
-      return 'id-card-frame shadow-xl text-white p-4 flex flex-col justify-between ' + themeClass + ' ' + (
-        theme === 'emerald' ? 'bg-emerald-700' :
-        theme === 'slate' ? 'bg-slate-900' :
-        'bg-indigo-700'
-      );
+    // ID Card Preview, QRCode, Collective Photos, JPG & PDF
+    function getCardThemeColors(theme) {
+      if (theme === 'emerald') return { bg: [4, 120, 87], hex: '#047857' };
+      if (theme === 'slate') return { bg: [15, 23, 42], hex: '#0f172a' };
+      return { bg: [67, 56, 202], hex: '#4338ca' };
     }
-    function getStudentsBySelectedIdCardClass() {
-      const cls = document.getElementById('select-idcard-class')?.value || 'ALL';
-      const students = appState.users.filter(u => u.role === 'siswa');
-      return cls === 'ALL' ? students : students.filter(s => String(s.kelas || '').trim() === cls);
-    }
-    function buildQrDataUrl(textValue, size = 240) {
-      const value = String(textValue || '000000').trim() || '000000';
-      try {
-        if (typeof QRCode === 'function') {
-          const holder = document.createElement('div');
-          holder.style.position = 'fixed';
-          holder.style.left = '-9999px';
-          document.body.appendChild(holder);
-          new QRCode(holder, {
-            text: value,
-            width: size,
-            height: size,
-            colorDark: '#0f172a',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel ? QRCode.CorrectLevel.M : 1
-          });
-          const canvas = holder.querySelector('canvas');
-          const img = holder.querySelector('img');
-          let dataUrl = null;
-          if (canvas) dataUrl = canvas.toDataURL('image/png');
-          else if (img && img.src) dataUrl = img.src;
-          holder.remove();
-          if (dataUrl) return dataUrl;
-        }
-      } catch {}
-      return null;
-    }
-    function renderQrIntoElement(containerEl, textValue, size = 64) {
+
+    let currentCardPhotoDataUrl = '';
+
+    function renderQrCodeBox(containerEl, text, size = 62) {
       if (!containerEl) return;
       containerEl.innerHTML = '';
-      const dataUrl = buildQrDataUrl(textValue, Math.max(160, size * 3));
-      if (dataUrl) {
-        const img = document.createElement('img');
-        img.src = dataUrl;
-        img.alt = `QR ${textValue}`;
-        img.className = 'w-full h-full object-contain block';
-        containerEl.appendChild(img);
+      const val = String(text || '000000').trim() || '000000';
+      if (typeof QRCode !== 'undefined') {
+        try {
+          new QRCode(containerEl, { text: val, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
+          return;
+        } catch {}
       }
+      containerEl.innerHTML = `<span class="text-[9px] font-mono text-slate-800">${escapeHtml(val)}</span>`;
     }
+
+    function syncIdCardPreview() {
+      const nis = String(document.getElementById('card-nis')?.value || '2026001').trim() || '2026001';
+      const nama = String(document.getElementById('card-nama')?.value || 'Aulia Rahmawati').trim() || 'Aulia Rahmawati';
+      const kelas = String(document.getElementById('card-kelas')?.value || '9A').trim() || '-';
+      const sekolah = String(document.getElementById('card-sekolah')?.value || 'SMPN 5 Singosari Satu Atap').trim() || 'Sekolah';
+      const theme = document.getElementById('card-theme')?.value || 'indigo';
+
+      const cardEl = document.getElementById('id-card-preview');
+      if (cardEl) {
+        cardEl.classList.remove('theme-indigo', 'theme-emerald', 'theme-slate', 'bg-indigo-700', 'bg-emerald-700', 'bg-slate-900');
+        cardEl.classList.add(`theme-${theme}`);
+        const colors = getCardThemeColors(theme);
+        cardEl.style.backgroundColor = colors.hex;
+      }
+
+      const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setText('preview-sekolah', sekolah);
+      setText('preview-nama', nama);
+      const namaEl = document.getElementById('preview-nama');
+      if (namaEl) {
+        const isMobile = window.innerWidth < 640;
+        const len = nama.length;
+        if (len > 30) namaEl.style.fontSize = isMobile ? '9px' : '10.5px';
+        else if (len > 22) namaEl.style.fontSize = isMobile ? '10px' : '12px';
+        else namaEl.style.fontSize = '';
+      }
+      setText('preview-nis', nis);
+      setText('preview-kelas', kelas);
+
+      const fotoEl = document.getElementById('preview-foto');
+      const placeholderEl = document.getElementById('preview-foto-placeholder');
+      const frameEl = document.getElementById('preview-foto-frame');
+      if (fotoEl && frameEl) {
+        if (currentCardPhotoDataUrl) {
+          fotoEl.src = currentCardPhotoDataUrl;
+          fotoEl.classList.remove('hidden');
+          placeholderEl?.classList.add('hidden');
+          frameEl.classList.add('has-photo');
+        } else {
+          fotoEl.removeAttribute('src');
+          fotoEl.classList.add('hidden');
+          placeholderEl?.classList.remove('hidden');
+          frameEl.classList.remove('has-photo');
+        }
+      }
+
+      const isMobile = window.innerWidth < 640;
+      renderQrCodeBox(document.getElementById('qrcode-container'), nis, isMobile ? 52 : 62);
+    }
+
     function renderStudentSelect() {
       const classSelect = document.getElementById('select-idcard-class');
-      const select = document.getElementById('select-idcard-student');
+      const studentSelect = document.getElementById('select-idcard-student');
       const summaryEl = document.getElementById('batch-idcard-summary');
-      if (!classSelect || !select) return;
       const students = appState.users.filter(u => u.role === 'siswa');
       const classes = Array.from(new Set(students.map(s => String(s.kelas || '').trim()).filter(Boolean))).sort();
-      const prevClass = classSelect.value || 'ALL';
-      classSelect.innerHTML = `<option value="ALL">Semua Kelas (${students.length})</option>` + classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      classSelect.value = classes.includes(prevClass) ? prevClass : 'ALL';
-      const filtered = getStudentsBySelectedIdCardClass();
-      select.innerHTML = `<option value="">-- Isi Manual --</option>` + filtered.map(s => `<option value="${escapeHtml(s.nis)}">${escapeHtml(s.nis)} — ${escapeHtml(s.nama)}</option>`).join('');
+
+      if (classSelect) {
+        const prev = classSelect.value || 'ALL';
+        classSelect.innerHTML = `<option value="ALL">Semua Kelas</option>` + classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        classSelect.value = classes.includes(prev) ? prev : 'ALL';
+      }
+
+      const selectedClass = classSelect?.value || 'ALL';
+      const filtered = students
+        .filter(s => selectedClass === 'ALL' || String(s.kelas || '').trim() === selectedClass)
+        .sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || ''), 'id'));
+
+      if (studentSelect) {
+        studentSelect.innerHTML = `<option value="">-- Isi Manual --</option>` + filtered.map(s =>
+          `<option value="${escapeHtml(s.nis)}">${escapeHtml(s.nis)} — ${escapeHtml(s.nama)} (${escapeHtml(s.kelas || '-')})</option>`
+        ).join('');
+      }
       if (summaryEl) summaryEl.textContent = `${filtered.length} siswa di kelas terpilih`;
     }
-    function syncIdCardPreview() {
-      const nis = (document.getElementById('card-nis')?.value || '2026001').trim();
-      const nama = (document.getElementById('card-nama')?.value || 'Nama Siswa').trim();
-      const kelas = (document.getElementById('card-kelas')?.value || '-').trim();
-      const sekolah = (document.getElementById('card-sekolah')?.value || 'SMPN 5 Singosari Satu Atap').trim();
-      const theme = document.getElementById('card-theme')?.value || 'indigo';
-      document.getElementById('preview-nis') && (document.getElementById('preview-nis').textContent = nis);
-      document.getElementById('preview-nama') && (document.getElementById('preview-nama').textContent = nama);
-      document.getElementById('preview-kelas') && (document.getElementById('preview-kelas').textContent = kelas);
-      document.getElementById('preview-sekolah') && (document.getElementById('preview-sekolah').textContent = sekolah);
-      const frame = document.getElementById('id-card-preview');
-      if (frame) frame.className = getIdCardThemeClasses(theme);
-      const matchedStudent = appState.users.find(u => u.role === 'siswa' && normalizeNis(u.nis) === normalizeNis(nis));
-      const matchedPhoto = findCollectivePhoto(matchedStudent || { nis, nama });
-      if (matchedPhoto && !document.getElementById('card-foto')?.files?.length) {
-        applyPreviewPhotoSrc(matchedPhoto.objectUrl);
-      }
-      const qrContainers = document.querySelectorAll('#qrcode-container');
-      qrContainers.forEach(el => renderQrIntoElement(el, nis, 64));
-    }
-    function normalizePhotoMatchKey(raw) {
-      return String(raw || '')
-        .toLowerCase()
-        .replace(/\.[a-z0-9]+$/i, '')
-        .replace(/[^a-z0-9]/g, '');
-    }
-    function applyPreviewPhotoSrc(src) {
-      const img = document.getElementById('preview-foto');
-      const frame = document.getElementById('preview-foto-frame');
-      const placeholder = document.getElementById('preview-foto-placeholder');
-      if (!img) return;
-      if (!src) {
-        img.removeAttribute('src');
-        img.classList.add('hidden');
-        placeholder?.classList.remove('hidden');
-        frame?.classList.remove('has-photo');
-        frame?.classList.add('bg-white/15', 'border', 'border-white/25', 'w-[62px]', 'h-[82px]');
-        return;
-      }
-      img.src = src;
-      img.classList.remove('hidden');
-      placeholder?.classList.add('hidden');
-      if (frame) {
-        frame.classList.remove('bg-white/15', 'border', 'border-white/25');
-        frame.classList.add('w-[62px]', 'h-[82px]', 'has-photo');
-      }
-    }
-    function registerCollectivePhotoKeys(entry, rawName) {
-      const base = String(rawName || '').replace(/\.[a-z0-9]+$/i, '');
-      const keys = new Set([
-        normalizeNis(base),
-        normalizePhotoMatchKey(base),
-        normalizePhotoMatchKey(rawName)
-      ]);
-      const prefixMatch = base.match(/^([a-z0-9_-]+)/i);
-      if (prefixMatch && prefixMatch[1]) {
-        keys.add(normalizeNis(prefixMatch[1]));
-        keys.add(normalizePhotoMatchKey(prefixMatch[1]));
-      }
-      keys.forEach((k) => {
-        if (k) collectivePhotoMap.set(k, entry);
-      });
-    }
-    function findCollectivePhoto(student) {
-      if (!collectivePhotoMap.size || !student) return null;
-      const candidates = [
-        normalizeNis(student.nis),
-        normalizePhotoMatchKey(student.nis),
-        normalizePhotoMatchKey(student.username),
-        normalizePhotoMatchKey(student.nama)
-      ].filter(Boolean);
-      for (const key of candidates) {
-        if (collectivePhotoMap.has(key)) return collectivePhotoMap.get(key);
+
+    function lookupCollectivePhoto(student) {
+      if (!student) return null;
+      const keys = [normalizeNis(student.nis), String(student.username || '').trim().toLowerCase(), String(student.nama || '').trim().toLowerCase()].filter(Boolean);
+      for (const k of keys) {
+        if (collectivePhotoMap.has(k)) return collectivePhotoMap.get(k);
       }
       return null;
     }
-    function fileToDataUrl(file) {
-      return new Promise((resolve) => {
-        try {
-          const reader = new FileReader();
-          reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
-          reader.onerror = () => resolve(null);
-          reader.readAsDataURL(file);
-        } catch {
-          resolve(null);
-        }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Gagal membaca file foto.'));
+        reader.readAsDataURL(file);
       });
     }
-    function normalizePdfImageDataUrl(dataUrl) {
-      return new Promise((resolve) => {
-        if (!dataUrl || typeof dataUrl !== 'string') return resolve(null);
-        if (/^data:image\/(jpeg|jpg|png);base64,/i.test(dataUrl)) {
-          const fmt = dataUrl.startsWith('data:image/png') ? 'PNG' : 'JPEG';
-          return resolve({ dataUrl, format: fmt });
-        }
-        try {
-          const img = new Image();
-          img.onload = () => {
-            try {
-              const canvas = document.createElement('canvas');
-              canvas.width = img.naturalWidth || 240;
-              canvas.height = img.naturalHeight || 320;
-              const ctx = canvas.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, canvas.width, canvas.height);
-              ctx.drawImage(img, 0, 0);
-              resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.92), format: 'JPEG' });
-            } catch {
-              resolve(null);
-            }
-          };
-          img.onerror = () => resolve(null);
-          img.src = dataUrl;
-        } catch {
-          resolve(null);
-        }
-      });
-    }
-    function updateCollectivePhotoStatus() {
-      const statusEl = document.getElementById('foto-kolektif-status');
-      if (!statusEl) return;
-      const totalFiles = collectivePhotoObjectUrls.length;
-      if (!totalFiles) {
-        statusEl.textContent = 'Belum ada foto kolektif diunggah.';
-        return;
-      }
-      const students = appState.users.filter(u => u.role === 'siswa');
-      const matchedCount = students.filter(s => !!findCollectivePhoto(s)).length;
-      statusEl.textContent = `${totalFiles} foto dimuat • ${matchedCount} cocok dengan data siswa.`;
-    }
+
     ['card-nis', 'card-nama', 'card-kelas', 'card-sekolah', 'card-theme'].forEach(id => {
       document.getElementById(id)?.addEventListener('input', syncIdCardPreview);
       document.getElementById(id)?.addEventListener('change', syncIdCardPreview);
     });
-    document.getElementById('select-idcard-class')?.addEventListener('change', () => { renderStudentSelect(); syncIdCardPreview(); });
+
+    document.getElementById('select-idcard-class')?.addEventListener('change', renderStudentSelect);
     document.getElementById('select-idcard-student')?.addEventListener('change', e => {
-      const s = appState.users.find(u => u.role === 'siswa' && String(u.nis) === String(e.target.value));
-      if (!s) return;
-      document.getElementById('card-nis').value = s.nis || '';
-      document.getElementById('card-nama').value = s.nama || '';
-      document.getElementById('card-kelas').value = s.kelas || '';
-      const singleInput = document.getElementById('card-foto');
-      if (singleInput) singleInput.value = '';
-      const matchedPhoto = findCollectivePhoto(s);
-      applyPreviewPhotoSrc(matchedPhoto ? (matchedPhoto.dataUrl || matchedPhoto.objectUrl) : '');
+      const nis = e.target.value;
+      if (!nis) return;
+      const student = appState.users.find(u => u.role === 'siswa' && String(u.nis) === String(nis));
+      if (!student) return;
+      document.getElementById('card-nis').value = student.nis || '';
+      document.getElementById('card-nama').value = student.nama || '';
+      document.getElementById('card-kelas').value = student.kelas || '';
+      const colPhoto = lookupCollectivePhoto(student);
+      if (colPhoto?.dataUrl) currentCardPhotoDataUrl = colPhoto.dataUrl;
       syncIdCardPreview();
     });
-    document.getElementById('card-foto')?.addEventListener('change', e => {
+
+    document.getElementById('card-foto')?.addEventListener('change', async e => {
       const file = e.target.files?.[0];
       if (!file) return;
-      applyPreviewPhotoSrc(URL.createObjectURL(file));
+      try {
+        currentCardPhotoDataUrl = await readFileAsDataUrl(file);
+        syncIdCardPreview();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     });
-    document.getElementById('card-foto-kolektif')?.addEventListener('change', async (e) => {
+
+    document.getElementById('card-foto-kolektif')?.addEventListener('change', async e => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
       let loaded = 0;
       for (const file of files) {
-        const objectUrl = URL.createObjectURL(file);
-        collectivePhotoObjectUrls.push(objectUrl);
-        const dataUrl = await fileToDataUrl(file);
-        const entry = { file, objectUrl, dataUrl, name: file.name };
-        registerCollectivePhotoKeys(entry, file.name);
-        loaded++;
+        const baseName = file.name.replace(/\.[^.]+$/, '').trim().toLowerCase();
+        if (!baseName) continue;
+        try {
+          const dataUrl = await readFileAsDataUrl(file);
+          const objUrl = URL.createObjectURL(file);
+          collectivePhotoObjectUrls.push(objUrl);
+          const entry = { dataUrl, objUrl };
+          collectivePhotoMap.set(baseName, entry);
+          const normKey = normalizeNis(baseName);
+          if (normKey) collectivePhotoMap.set(normKey, entry);
+          loaded++;
+        } catch {}
       }
-      updateCollectivePhotoStatus();
-      syncIdCardPreview();
-      showToast(`${loaded} foto kolektif berhasil dimuat.`, 'success');
+      const statusEl = document.getElementById('foto-kolektif-status');
+      if (statusEl) statusEl.textContent = `${loaded} foto kolektif siap digunakan.`;
+      showToast(`${loaded} foto kolektif dimuat.`, 'success');
     });
+
     document.getElementById('btn-clear-foto-kolektif')?.addEventListener('click', () => {
       collectivePhotoMap.clear();
       while (collectivePhotoObjectUrls.length) {
-        const url = collectivePhotoObjectUrls.pop();
-        try { URL.revokeObjectURL(url); } catch {}
+        try { URL.revokeObjectURL(collectivePhotoObjectUrls.pop()); } catch {}
       }
-      const kolektifInput = document.getElementById('card-foto-kolektif');
-      if (kolektifInput) kolektifInput.value = '';
-      updateCollectivePhotoStatus();
-      const singleFile = document.getElementById('card-foto')?.files?.[0];
-      applyPreviewPhotoSrc(singleFile ? URL.createObjectURL(singleFile) : '');
+      const inp = document.getElementById('card-foto-kolektif');
+      if (inp) inp.value = '';
+      const statusEl = document.getElementById('foto-kolektif-status');
+      if (statusEl) statusEl.textContent = 'Belum ada foto kolektif diunggah.';
       showToast('Foto kolektif dihapus.', 'info');
     });
-    document.getElementById('btn-print-card')?.addEventListener('click', () => { syncIdCardPreview(); window.print(); });
-    document.getElementById('btn-download-card-jpg')?.addEventListener('click', () => {
+
+    document.getElementById('btn-print-card')?.addEventListener('click', () => {
       syncIdCardPreview();
-      const nis = (document.getElementById('card-nis')?.value || '2026001').trim();
-      const nama = (document.getElementById('card-nama')?.value || 'Siswa').trim();
-      const kelas = (document.getElementById('card-kelas')?.value || '-').trim();
-      const sekolah = (document.getElementById('card-sekolah')?.value || 'SMPN 5 Singosari Satu Atap').trim();
-      const theme = document.getElementById('card-theme')?.value || 'indigo';
+      window.print();
+    });
 
-      const palette = theme === 'emerald'
-        ? '#047857'
-        : theme === 'slate'
-          ? '#0f172a'
-          : '#4338ca';
-
+    async function renderIdCardCanvas({ nis, nama, kelas, sekolah, theme, photoDataUrl }) {
+      const w = 1004;
+      const h = 590;
       const canvas = document.createElement('canvas');
-      const width = 1012;
-      const height = 596;
-      canvas.width = width;
-      canvas.height = height;
+      canvas.width = w;
+      canvas.height = h;
       const ctx = canvas.getContext('2d');
-      if (!ctx) return showToast('Canvas tidak didukung browser.', 'error');
+      const colors = getCardThemeColors(theme);
 
-      const drawRoundRect = (x, y, w, h, r) => {
-        const radius = Math.min(r, w / 2, h / 2);
-        ctx.beginPath();
-        ctx.moveTo(x + radius, y);
-        ctx.arcTo(x + w, y, x + w, y + h, radius);
-        ctx.arcTo(x + w, y + h, x, y + h, radius);
-        ctx.arcTo(x, y + h, x, y, radius);
-        ctx.arcTo(x, y, x + w, y, radius);
-        ctx.closePath();
-      };
-
-      // Latar 1 warna solid sesuai tema (sama dengan PDF Kolektif)
-      ctx.fillStyle = palette;
-      ctx.fillRect(0, 0, width, height);
-
-      // Header: ikon ID + nama sekolah + badge KARTU PELAJAR
-      ctx.save();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-      drawRoundRect(50, 39, 66, 66, 14);
+      ctx.fillStyle = colors.hex;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, w, h, 36);
       ctx.fill();
-      drawRoundRect(width - 270, 43, 220, 59, 29.5);
-      ctx.fill();
-      ctx.restore();
 
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.beginPath();
+      ctx.roundRect(42, 34, 68, 68, 18);
+      ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 28px Inter, system-ui, sans-serif';
+      ctx.font = '800 26px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('ID', 83, 73);
+      ctx.fillText('ID', 76, 68);
+
       ctx.textAlign = 'left';
-      ctx.fillText(sekolah.slice(0, 34), 132, 73);
-      ctx.font = 'bold 21px Inter, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('KARTU PELAJAR', width - 160, 73);
+      ctx.font = '700 30px Inter, sans-serif';
+      ctx.fillText(sekolah, 126, 69);
 
-      // Baris setelah Header: Foto di kiri, Nama + NIS + Kelas di tengah, Kode QR di kanan
-      const photoX = 50;
-      const photoW = 178;
-      const photoH = 238;
-      const photoY = 239;
-      const previewFoto = document.getElementById('preview-foto');
-      const hasPhoto = !!(previewFoto && !previewFoto.classList.contains('hidden') && previewFoto.complete && previewFoto.naturalWidth > 0);
-
-      if (hasPhoto) {
-        ctx.save();
-        drawRoundRect(photoX, photoY, photoW, photoH, 16);
-        ctx.clip();
-        const ratio = Math.max(photoW / previewFoto.naturalWidth, photoH / previewFoto.naturalHeight);
-        const drawW = previewFoto.naturalWidth * ratio;
-        const drawH = previewFoto.naturalHeight * ratio;
-        const drawX = photoX + (photoW - drawW) / 2;
-        const drawY = photoY + (photoH - drawH) / 2;
-        ctx.drawImage(previewFoto, drawX, drawY, drawW, drawH);
-        ctx.restore();
-      } else {
-        ctx.save();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-        drawRoundRect(photoX, photoY, photoW, photoH, 18);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.font = 'bold 22px Inter, system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('FOTO', photoX + photoW / 2, photoY + photoH / 2);
-        ctx.restore();
-      }
-
-      const qrBoxSize = 196;
-      const qrBoxX = width - 50 - qrBoxSize;
-      const qrBoxY = photoY + 62;
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.beginPath();
+      ctx.roundRect(w - 242, 40, 200, 56, 28);
+      ctx.fill();
       ctx.fillStyle = '#ffffff';
-      drawRoundRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 18);
+      ctx.font = '700 20px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('KARTU PELAJAR', w - 142, 69);
+
+      const photoX = 46;
+      const photoY = 237;
+      const photoW = 176;
+      const photoH = 236;
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.beginPath();
+      ctx.roundRect(photoX, photoY, photoW, photoH, 24);
       ctx.fill();
 
-      // Nama, NIS & Kelas sejajar di kolom tengah (sejajar baris atas Foto & Kode QR)
-      const metaX = photoX + photoW + 31;
+      if (photoDataUrl) {
+        await new Promise(resolve => {
+          const img = new Image();
+          img.onload = () => {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(photoX, photoY, photoW, photoH, 24);
+            ctx.clip();
+            ctx.drawImage(img, photoX, photoY, photoW, photoH);
+            ctx.restore();
+            resolve();
+          };
+          img.onerror = resolve;
+          img.src = photoDataUrl;
+        });
+      }
+
       ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 36px Inter, system-ui, sans-serif';
-      ctx.fillText(nama.slice(0, 30), metaX, photoY + 40);
-
-      ctx.font = '500 28px Inter, system-ui, sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-      ctx.fillText('NIS', metaX, photoY + 95);
-      ctx.fillText(':', metaX + 102, photoY + 95);
-      ctx.font = '700 28px Inter, system-ui, sans-serif';
-      ctx.fillText(nis.slice(0, 22), metaX + 128, photoY + 95);
-
-      ctx.font = '500 28px Inter, system-ui, sans-serif';
-      ctx.fillText('Kelas', metaX, photoY + 145);
-      ctx.fillText(':', metaX + 102, photoY + 145);
-      ctx.font = '700 28px Inter, system-ui, sans-serif';
-      ctx.fillText(kelas.slice(0, 22), metaX + 128, photoY + 145);
-
-      const qrDataUrl = buildQrDataUrl(nis || '000000', 320);
-      const drawQrFinish = () => {
-        // Label di bawah kode QR (Kode QR Absensi naik 1 baris)
-        ctx.fillStyle = 'rgba(235, 240, 255, 0.95)';
-        ctx.font = '500 22px Inter, system-ui, sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText('Kode QR Absensi', qrBoxX + qrBoxSize, qrBoxY + qrBoxSize + 44);
-
-        const safeNis = nis.replace(/[^a-zA-Z0-9_-]/g, '_') || 'siswa';
-        const safeNama = nama.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'id-card';
-        const link = document.createElement('a');
-        link.download = `id-card-${safeNis}-${safeNama}.jpg`;
-        link.href = canvas.toDataURL('image/jpeg', 0.94);
-        link.click();
-        showToast(`ID Card ${nama} (.jpg) berhasil diunduh.`, 'success');
+      // Helper membungkus teks panjang agar tetap di dalam batas lebar kartu tanpa terpotong
+      const wrapCanvasText = (text, maxWidth, maxLines) => {
+        const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return [''];
+        const lines = [];
+        let current = '';
+        for (const word of words) {
+          const test = current ? `${current} ${word}` : word;
+          if (ctx.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            if (current) lines.push(current);
+            if (ctx.measureText(word).width > maxWidth) {
+              let chunk = '';
+              for (const ch of word) {
+                const nextChunk = chunk + ch;
+                if (ctx.measureText(nextChunk).width <= maxWidth) chunk = nextChunk;
+                else {
+                  if (chunk) lines.push(chunk);
+                  chunk = ch;
+                }
+              }
+              current = chunk;
+            } else {
+              current = word;
+            }
+          }
+          if (lines.length >= maxLines) break;
+        }
+        if (current && lines.length < maxLines) lines.push(current);
+        return lines.slice(0, maxLines);
       };
 
-      if (qrDataUrl) {
-        const qrImg = new Image();
-        qrImg.onload = () => {
-          ctx.drawImage(qrImg, qrBoxX + 14, qrBoxY + 14, qrBoxSize - 28, qrBoxSize - 28);
-          drawQrFinish();
-        };
-        qrImg.onerror = drawQrFinish;
-        qrImg.src = qrDataUrl;
-      } else {
-        drawQrFinish();
-      }
-    });
-    document.getElementById('btn-batch-print-pdf')?.addEventListener('click', async () => {
-      const jspdfLib = window.jspdf && window.jspdf.jsPDF;
-      if (!jspdfLib) return showToast('Library jsPDF belum termuat.', 'error');
-      const students = getStudentsBySelectedIdCardClass();
-      const targets = students.length
-        ? students
-        : [{
-            nis: document.getElementById('card-nis')?.value || '2026001',
-            nama: document.getElementById('card-nama')?.value || 'Siswa',
-            kelas: document.getElementById('card-kelas')?.value || '-'
-          }];
-      const sekolah = (document.getElementById('card-sekolah')?.value || 'SMPN 5 Singosari Satu Atap').trim();
-      const theme = document.getElementById('card-theme')?.value || 'indigo';
-
-      const previewFoto = document.getElementById('preview-foto');
-      const selectedNis = (document.getElementById('card-nis')?.value || '').trim();
-      let previewFotoDataUrl = null;
-      if (previewFoto && !previewFoto.classList.contains('hidden') && previewFoto.complete && previewFoto.naturalWidth > 0) {
-        try {
-          const fc = document.createElement('canvas');
-          fc.width = previewFoto.naturalWidth;
-          fc.height = previewFoto.naturalHeight;
-          fc.getContext('2d').drawImage(previewFoto, 0, 0);
-          previewFotoDataUrl = fc.toDataURL('image/png');
-        } catch {}
-      }
-
-      const buildBarcodePng = nisValue => {
-        if (!window.JsBarcode) return null;
-        try {
-          const c = document.createElement('canvas');
-          JsBarcode(c, String(nisValue || '000000'), {
-            format: 'CODE128',
-            lineColor: '#0f172a',
-            background: '#ffffff',
-            width: 2.2,
-            height: 44,
-            displayValue: true,
-            fontSize: 13,
-            margin: 3
-          });
-          return c.toDataURL('image/png');
-        } catch {
-          return null;
-        }
-      };
-      const buildQrPng = nisValue => buildQrDataUrl(nisValue, 260);
-
-      const palette = theme === 'emerald'
-        ? { solid: [4, 120, 87] }
-        : theme === 'slate'
-          ? { solid: [15, 23, 42] }
-          : { solid: [67, 56, 202] };
-
-      const cardW = 85;
-      const cardH = 50;
-      const doc = new jspdfLib({ orientation: 'landscape', unit: 'mm', format: [cardW, cardH] });
-
-      const collectiveDataUrls = new Map();
-      for (const s of targets) {
-        const matched = findCollectivePhoto(s);
-        if (matched) {
-          if (!matched.dataUrl && matched.file) {
-            matched.dataUrl = await fileToDataUrl(matched.file);
-          }
-          const normalized = await normalizePdfImageDataUrl(matched.dataUrl || matched.objectUrl);
-          if (normalized && normalized.dataUrl) {
-            collectiveDataUrls.set(normalizeNis(s.nis), normalized);
-          }
+      const namaMaxWidth = w - 256 - 246;
+      const namaFontSizes = [40, 34, 29, 25];
+      let chosenNamaFont = 25;
+      let namaLines = [nama];
+      for (const size of namaFontSizes) {
+        chosenNamaFont = size;
+        ctx.font = `800 ${size}px Inter, sans-serif`;
+        const wrapped = wrapCanvasText(nama, namaMaxWidth, 3);
+        const fitsAll = wrapped.every(line => ctx.measureText(line).width <= namaMaxWidth);
+        const joined = wrapped.join(' ').replace(/\s+/g, ' ').trim();
+        const normalizedNama = String(nama || '').replace(/\s+/g, ' ').trim();
+        namaLines = wrapped;
+        if (fitsAll && joined.length >= Math.min(normalizedNama.length, joined.length)) {
+          if (size === namaFontSizes[namaFontSizes.length - 1] || wrapped.length <= 2) break;
         }
       }
 
-      targets.forEach((s, i) => {
-        if (i > 0) doc.addPage([cardW, cardH], 'landscape');
-
-        // Latar kartu 1 warna solid sesuai tema terpilih
-        doc.setFillColor(...palette.solid);
-        doc.rect(0, 0, cardW, cardH, 'F');
-
-        // Header: ikon ID + nama sekolah + badge KARTU PELAJAR
-        doc.setFillColor(255, 255, 255);
-        doc.setGState?.(new doc.GState({ opacity: 0.2 }));
-        doc.roundedRect(4.2, 3.3, 5.6, 5.6, 1.2, 1.2, 'F');
-        doc.roundedRect(cardW - 22.8, 3.6, 18.6, 5, 2.5, 2.5, 'F');
-        doc.setGState?.(new doc.GState({ opacity: 1 }));
-
-        doc.setTextColor(255, 255, 255);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(5.8);
-        doc.text('ID', 7, 7.2, { align: 'center' });
-        doc.text(doc.splitTextToSize(sekolah, 48)[0] || sekolah, 11.2, 7.2);
-        doc.setFontSize(5.1);
-        doc.text('KARTU PELAJAR', cardW - 13.5, 6.9, { align: 'center' });
-        const leftMargin = 4.2;
-
-        // Baris setelah Header: Foto di kiri, Nama + NIS + Kelas di tengah, Kode QR di kanan
-        const photoW = 15;
-        const photoH = 20;
-        const photoX = leftMargin;
-        const photoY = 20.4;
-        const nisStr = String(s.nis || '-');
-        const collectivePhoto = collectiveDataUrls.get(normalizeNis(nisStr)) || null;
-        const hasStudentPhoto = !!(collectivePhoto || (previewFotoDataUrl && (!students.length || nisStr === selectedNis)));
-        const photoDataUrl = collectivePhoto ? collectivePhoto.dataUrl : previewFotoDataUrl;
-        const imgFormat = collectivePhoto ? collectivePhoto.format : 'PNG';
-
-        if (hasStudentPhoto && photoDataUrl) {
-          try {
-            doc.addImage(photoDataUrl, imgFormat, photoX, photoY, photoW, photoH);
-          } catch {}
-        } else {
-          doc.setFillColor(255, 255, 255);
-          doc.setGState?.(new doc.GState({ opacity: 0.16 }));
-          doc.roundedRect(photoX, photoY, photoW, photoH, 1.8, 1.8, 'F');
-          doc.setGState?.(new doc.GState({ opacity: 1 }));
-          doc.setDrawColor(255, 255, 255);
-          doc.setLineWidth(0.3);
-          doc.roundedRect(photoX, photoY, photoW, photoH, 1.8, 1.8, 'S');
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(5.2);
-          doc.setTextColor(235, 240, 255);
-          doc.text('FOTO', photoX + photoW / 2, photoY + photoH / 2 + 1.5, { align: 'center' });
-        }
-
-        // Kotak & Kode QR di kanan turun satu baris sejajar baris NIS
-        const qrSize = 16.5;
-        const qrX = cardW - leftMargin - qrSize;
-        const qrY = photoY + 5.2;
-        doc.setFillColor(255, 255, 255);
-        doc.roundedRect(qrX, qrY, qrSize, qrSize, 1.8, 1.8, 'F');
-        const qrPng = buildQrPng(nisStr);
-        if (qrPng) {
-          try {
-            const pad = 1.2;
-            doc.addImage(qrPng, 'PNG', qrX + pad, qrY + pad, qrSize - pad * 2, qrSize - pad * 2);
-          } catch {}
-        }
-
-        // Nama, NIS & Kelas di kolom tengah sejajar baris atas Foto & Kode QR
-        const metaX = photoX + photoW + 2.6;
-        const metaW = Math.max(12, qrX - metaX - 2);
-        doc.setTextColor(255, 255, 255);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8.2);
-        const namaText = doc.splitTextToSize(String(s.nama || '-'), metaW)[0] || '-';
-        doc.text(namaText, metaX, 18.2);
-
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(6.5);
-        doc.text('NIS', metaX, 22.8);
-        doc.text(':', metaX + 8.6, 22.8);
-        doc.setFont('helvetica', 'bold');
-        doc.text(doc.splitTextToSize(nisStr, metaW - 11.5)[0] || '-', metaX + 10.8, 22.8);
-
-        doc.setFont('helvetica', 'normal');
-        doc.text('Kelas', metaX, 27.0);
-        doc.text(':', metaX + 8.6, 27.0);
-        doc.setFont('helvetica', 'bold');
-        doc.text(doc.splitTextToSize(String(s.kelas || '-'), metaW - 11.5)[0] || '-', metaX + 10.8, 27.0);
-
-        // Label di bawah foto & di bawah kode QR (Kode QR Absensi naik 1 baris)
-        // Label di bawah kode QR (Kode QR Absensi naik 1 baris)
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(5.2);
-        doc.setTextColor(235, 240, 255);
-        doc.text('Kode QR Absensi', qrX + qrSize, qrY + qrSize + 3.6, { align: 'right' });
+      ctx.font = `800 ${chosenNamaFont}px Inter, sans-serif`;
+      const namaLineHeight = Math.round(chosenNamaFont * 1.15);
+      const namaStartY = 185;
+      namaLines.forEach((line, idx) => {
+        ctx.fillText(line, 256, namaStartY + idx * namaLineHeight);
       });
 
-      doc.save(`id-card-siswa-${getTodayISO()}.pdf`);
-      showToast(`PDF ${targets.length} ID Card berhasil diunduh.`, 'success');
+      const identityBottomY = namaStartY + namaLines.length * namaLineHeight + 18;
+      ctx.font = '600 30px Inter, sans-serif';
+      ctx.fillText(`NIS    : ${nis}`, 256, identityBottomY);
+      ctx.fillText(`Kelas : ${kelas}`, 256, identityBottomY + 52);
+
+      const qrBoxSize = 188;
+      const qrX = w - qrBoxSize - 46;
+      const qrY = 262;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(qrX, qrY, qrBoxSize, qrBoxSize, 22);
+      ctx.fill();
+
+      const tempQr = document.createElement('div');
+      renderQrCodeBox(tempQr, nis, 168);
+      const qrImg = tempQr.querySelector('img');
+      const qrCanvas = tempQr.querySelector('canvas');
+      if (qrImg && qrImg.complete && qrImg.naturalWidth) {
+        ctx.drawImage(qrImg, qrX + 10, qrY + 10, qrBoxSize - 20, qrBoxSize - 20);
+      } else if (qrCanvas) {
+        ctx.drawImage(qrCanvas, qrX + 10, qrY + 10, qrBoxSize - 20, qrBoxSize - 20);
+      }
+
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.font = '600 22px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('Kode QR Absensi', w - 46, qrY + qrBoxSize + 36);
+
+      return canvas;
+    }
+
+    document.getElementById('btn-download-card-jpg')?.addEventListener('click', async () => {
+      const nis = String(document.getElementById('card-nis')?.value || '2026001').trim();
+      const nama = String(document.getElementById('card-nama')?.value || 'Siswa').trim();
+      const kelas = String(document.getElementById('card-kelas')?.value || '-').trim();
+      const sekolah = String(document.getElementById('card-sekolah')?.value || 'Sekolah').trim();
+      const theme = document.getElementById('card-theme')?.value || 'indigo';
+      const canvas = await renderIdCardCanvas({ nis, nama, kelas, sekolah, theme, photoDataUrl: currentCardPhotoDataUrl });
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/jpeg', 0.92);
+      a.download = `id-card-${nis || 'siswa'}.jpg`;
+      a.click();
+      showToast('ID Card JPG berhasil diunduh.', 'success');
     });
 
-    // Backend & Admin Modals
+    document.getElementById('btn-batch-print-pdf')?.addEventListener('click', async () => {
+      if (!window.jspdf || !window.jspdf.jsPDF) return showToast('Library jsPDF belum termuat.', 'error');
+      const selectedClass = document.getElementById('select-idcard-class')?.value || 'ALL';
+      const students = appState.users
+        .filter(u => u.role === 'siswa')
+        .filter(s => selectedClass === 'ALL' || String(s.kelas || '').trim() === selectedClass);
+      const list = students.length ? students : [{
+        nis: document.getElementById('card-nis')?.value || '2026001',
+        nama: document.getElementById('card-nama')?.value || 'Aulia Rahmawati',
+        kelas: document.getElementById('card-kelas')?.value || '9A'
+      }];
+      const sekolah = String(document.getElementById('card-sekolah')?.value || 'SMPN 5 Singosari Satu Atap').trim();
+      const theme = document.getElementById('card-theme')?.value || 'indigo';
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [85, 50] });
+
+      for (let i = 0; i < list.length; i++) {
+        const s = list[i];
+        if (i > 0) doc.addPage([85, 50], 'landscape');
+        const colPhoto = lookupCollectivePhoto(s);
+        const photoDataUrl = (colPhoto && colPhoto.dataUrl) || (String(s.nis) === String(document.getElementById('card-nis')?.value || '') ? currentCardPhotoDataUrl : '');
+        const canvas = await renderIdCardCanvas({ nis: s.nis, nama: s.nama, kelas: s.kelas || '-', sekolah, theme, photoDataUrl });
+        doc.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 85, 50);
+      }
+      doc.save(`id-card-kolektif-${selectedClass}.pdf`);
+      showToast(`PDF kolektif (${list.length} kartu) berhasil diunduh.`, 'success');
+    });
+
+    // Rekap PDF
+    document.querySelectorAll('.period-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        rekapPeriod = btn.dataset.period || 'harian';
+        document.querySelectorAll('.period-btn').forEach(b => {
+          const active = b.dataset.period === rekapPeriod;
+          b.className = active ? 'period-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 shadow-sm' : 'period-btn px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400';
+        });
+        renderRekap();
+      });
+    });
+    ['rekap-month-filter', 'rekap-year-filter', 'rekap-class-filter'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', renderRekap);
+    });
+    document.getElementById('btn-download-rekap-pdf')?.addEventListener('click', () => {
+      if (!window.jspdf || !window.jspdf.jsPDF) return showToast('Library jsPDF belum termuat.', 'error');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const records = getFilteredRekapRecords();
+      doc.setFontSize(14);
+      doc.text(`Rekap Absensi Siswa (${rekapPeriod.toUpperCase()})`, 14, 18);
+      doc.setFontSize(9);
+      let y = 28;
+      records.slice(0, 60).forEach((r, idx) => {
+        doc.text(`${idx + 1}. ${r.date} ${r.time} | ${r.nis} | ${r.nama} | ${r.kelas} | ${r.session}`, 14, y);
+        y += 6;
+        if (y > 280) { doc.addPage(); y = 20; }
+      });
+      doc.save(`rekap-absensi-${rekapPeriod}.pdf`);
+      showToast('PDF rekap berhasil diunduh.', 'success');
+    });
+
+    // GAS Code helpers
+    document.getElementById('btn-toggle-gas-code')?.addEventListener('click', function () {
+      const box = document.getElementById('gas-code-collapse');
+      if (!box) return;
+      const nextOpen = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !nextOpen);
+      this.setAttribute('aria-expanded', String(nextOpen));
+      this.textContent = nextOpen ? 'Tutup Kode' : 'Buka Kode';
+    });
+    document.getElementById('btn-copy-gas')?.addEventListener('click', () => {
+      const code = document.getElementById('gas-code-block')?.textContent || '';
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Code.gs berhasil disalin.', 'success'); }
+      catch { showToast('Gagal menyalin Code.gs.', 'error'); }
+      ta.remove();
+    });
+
+    // Backend Config Modal
     const backendModal = document.getElementById('backend-modal');
     const closeBackendModal = () => backendModal?.classList.add('hidden');
     document.getElementById('btn-backend-modal')?.addEventListener('click', () => {
-      const mode = appConfig.mode === 'gas' ? 'gas' : 'demo';
-      document.querySelectorAll('input[name="backend-mode"]').forEach(r => { r.checked = r.value === mode; });
+      const modeRadios = document.querySelectorAll('input[name="backend-mode"]');
+      const activeMode = appConfig.mode === 'gas' ? 'gas' : 'demo';
+      modeRadios.forEach(r => { r.checked = r.value === activeMode; });
       const urlInput = document.getElementById('input-gas-url');
-      if (urlInput) urlInput.value = appConfig.gasUrl || '';
+      if (urlInput) urlInput.value = appConfig.gasUrl || DEFAULT_GAS_WEB_APP_URL || '';
+      const localHint = document.getElementById('local-file-hint');
+      localHint?.classList.toggle('hidden', window.location.protocol !== 'file:');
+      const statusMsg = document.getElementById('backend-status-msg');
+      if (statusMsg) { statusMsg.classList.add('hidden'); statusMsg.textContent = ''; }
       backendModal?.classList.remove('hidden');
     });
     document.getElementById('btn-close-modal')?.addEventListener('click', closeBackendModal);
-    document.getElementById('btn-reset-demo')?.addEventListener('click', () => {
-      appConfig = { mode: 'demo', gasUrl: '' }; saveConfig();
-      appState = structuredClone(DEFAULT_STATE); saveState();
-      populateClassFilters(); renderStudentsTable(); renderStudentSelect(); updateKPIs(); renderAttendanceTable(); renderUnattendedStudentsTable(); renderRekap();
-      showToast('Data demo & konfigurasi direset.', 'success');
-    });
+    backendModal?.addEventListener('click', e => { if (e.target === backendModal) closeBackendModal(); });
+
     document.getElementById('btn-save-backend')?.addEventListener('click', async () => {
       const saveBtn = document.getElementById('btn-save-backend');
       const spinner = document.getElementById('save-backend-spinner');
       const btnText = document.getElementById('save-backend-btn-text');
-      const resetBtn = document.getElementById('btn-reset-demo');
       const statusMsg = document.getElementById('backend-status-msg');
       const selectedMode = document.querySelector('input[name="backend-mode"]:checked')?.value || 'demo';
-      const normalizedUrl = normalizeGasExecUrl(document.getElementById('input-gas-url')?.value || '');
-      if (selectedMode === 'gas' && !normalizedUrl && !hasNativeGasBridge()) return showToast('Masukkan URL Web App GAS (/exec).', 'error');
+      const rawUrl = String(document.getElementById('input-gas-url')?.value || '').trim();
+      const normalizedUrl = normalizeGasExecUrl(rawUrl);
 
-      if (saveBtn) saveBtn.disabled = true;
-      if (resetBtn) resetBtn.disabled = true;
-      spinner?.classList.remove('hidden');
-      if (btnText) btnText.textContent = 'Menyimpan...';
-      if (statusMsg) {
-        statusMsg.className = 'mt-1.5 text-[11px] font-medium text-brand-600 dark:text-brand-400';
-        statusMsg.textContent = selectedMode === 'gas'
-          ? 'Menyimpan konfigurasi dan menyinkronkan data GAS...'
-          : 'Menyimpan konfigurasi Demo Mode...';
+      if (selectedMode === 'gas' && !normalizedUrl && !hasNativeGasBridge()) {
+        if (statusMsg) {
+          statusMsg.textContent = 'Masukkan URL Web App GAS berakhiran /exec terlebih dahulu.';
+          statusMsg.className = 'mt-1.5 text-[11px] font-medium text-rose-600 dark:text-rose-400';
+          statusMsg.classList.remove('hidden');
+        }
+        return;
       }
 
+      if (saveBtn) saveBtn.disabled = true;
+      spinner?.classList.remove('hidden');
+      if (btnText) btnText.textContent = 'Menyimpan...';
+
       try {
-        appConfig = { mode: selectedMode, gasUrl: normalizedUrl };
+        appConfig = {
+          mode: selectedMode === 'gas' ? 'gas' : 'demo',
+          gasUrl: selectedMode === 'gas' ? normalizedUrl : ''
+        };
         saveConfig();
-        if (selectedMode === 'gas' && (hasNativeGasBridge() || normalizedUrl)) {
-          try { const res = await callGasApi({ action: 'init' }, true); applySyncedData(res); } catch {}
+
+        if (isGasConfigured()) {
+          const res = await callGasApi({ action: 'init' }, true);
+          if (res && res.ok) {
+            applySyncedData(res);
+            if (statusMsg) {
+              statusMsg.textContent = 'Terhubung ke Google Apps Script dan data tersinkronisasi.';
+              statusMsg.className = 'mt-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400';
+              statusMsg.classList.remove('hidden');
+            }
+            showToast('Konfigurasi GAS tersimpan & tersinkronisasi.', 'success');
+          } else {
+            throw new Error((res && res.error) || 'Gagal memuat data awal dari GAS.');
+          }
+        } else {
+          if (statusMsg) {
+            statusMsg.textContent = 'Mode Demo aktif (LocalStorage / IndexedDB).';
+            statusMsg.className = 'mt-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300';
+            statusMsg.classList.remove('hidden');
+          }
+          showToast('Konfigurasi Demo Mode tersimpan.', 'info');
         }
-        closeBackendModal();
-        showToast('Konfigurasi backend tersimpan.', 'success');
+        setTimeout(closeBackendModal, 450);
+      } catch (err) {
+        if (statusMsg) {
+          statusMsg.textContent = 'Gagal terhubung: ' + err.message;
+          statusMsg.className = 'mt-1.5 text-[11px] font-medium text-rose-600 dark:text-rose-400';
+          statusMsg.classList.remove('hidden');
+        }
+        showToast('Gagal menyimpan konfigurasi: ' + err.message, 'error');
       } finally {
         if (saveBtn) saveBtn.disabled = false;
-        if (resetBtn) resetBtn.disabled = false;
         spinner?.classList.add('hidden');
         if (btnText) btnText.textContent = 'Simpan Konfigurasi';
-        if (statusMsg) statusMsg.classList.add('hidden');
       }
     });
 
+    document.getElementById('btn-reset-demo')?.addEventListener('click', async () => {
+      appState = structuredClone(DEFAULT_STATE);
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      await clearStateInIdb();
+      saveState();
+      populateClassFilters();
+      renderStudentsTable();
+      renderStudentSelect();
+      updateKPIs();
+      renderAttendanceTable();
+      renderUnattendedStudentsTable();
+      renderRekap();
+      showToast('Data demo berhasil direset.', 'info');
+    });
+
+    // Admin Credentials Modal
     const adminCredsModal = document.getElementById('admin-creds-modal');
     const closeAdminCredsModal = () => adminCredsModal?.classList.add('hidden');
     document.getElementById('btn-admin-creds-modal')?.addEventListener('click', () => {
-      document.getElementById('admin-new-username').value = currentUser?.username || 'admin';
-      document.getElementById('admin-new-password').value = '';
+      const userInp = document.getElementById('admin-new-username');
+      const passInp = document.getElementById('admin-new-password');
+      if (userInp) userInp.value = currentUser?.username || 'admin';
+      if (passInp) passInp.value = '';
       adminCredsModal?.classList.remove('hidden');
-      if (window.innerWidth < 1024) closeSidebar();
     });
     document.getElementById('btn-close-admin-creds')?.addEventListener('click', closeAdminCredsModal);
     document.getElementById('btn-cancel-admin-creds')?.addEventListener('click', closeAdminCredsModal);
-    document.getElementById('form-admin-creds')?.addEventListener('submit', e => {
+    adminCredsModal?.addEventListener('click', e => { if (e.target === adminCredsModal) closeAdminCredsModal(); });
+
+    document.getElementById('form-admin-creds')?.addEventListener('submit', async e => {
       e.preventDefault();
-      const u = document.getElementById('admin-new-username').value.trim();
-      const p = document.getElementById('admin-new-password').value;
-      const admin = appState.users.find(x => x.role === 'admin');
-      if (admin) { admin.username = u; admin.rawPass = p; }
-      saveState();
-      if (currentUser) currentUser.username = u;
-      closeAdminCredsModal();
-      showToast('Akun admin diperbarui.', 'success');
+      const newUsername = String(document.getElementById('admin-new-username')?.value || '').trim();
+      const newPassword = String(document.getElementById('admin-new-password')?.value || '');
+      if (!newUsername || newPassword.length < 6) {
+        return showToast('Username wajib diisi dan password minimal 6 karakter.', 'error');
+      }
+      const currentUsername = currentUser?.username || 'admin';
+      try {
+        if (isGasConfigured()) {
+          const res = await callGasApi({
+            action: 'updateAdminCredentials',
+            currentUsername,
+            newUsername,
+            newPassword
+          });
+          if (!res || !res.ok) return showToast((res && res.error) || 'Gagal memperbarui akun admin.', 'error');
+        }
+        const adminRow = appState.users.find(u => u.role === 'admin' && String(u.username).toLowerCase() === String(currentUsername).toLowerCase());
+        if (adminRow) {
+          adminRow.username = newUsername;
+          adminRow.rawPass = newPassword;
+        }
+        if (currentUser) currentUser.username = newUsername;
+        saveState();
+        closeAdminCredsModal();
+        showToast('Username & password admin berhasil diperbarui.', 'success');
+      } catch (err) {
+        showToast('Error memperbarui akun admin: ' + err.message, 'error');
+      }
     });
 
-    // Theme
-    const savedTheme = localStorage.getItem('eduscan_theme');
-    const isDark = savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const applyTheme = dark => {
-      document.documentElement.classList.toggle('dark', dark);
-      document.getElementById('icon-sun')?.classList.toggle('hidden', !dark);
-      document.getElementById('icon-moon')?.classList.toggle('hidden', dark);
-    };
-    applyTheme(isDark);
+    // Theme Toggle (Light / Dark)
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('icon-sun')?.classList.toggle('hidden', !isDark);
+      document.getElementById('icon-moon')?.classList.toggle('hidden', isDark);
+      try { localStorage.setItem('eduscan_theme', isDark ? 'dark' : 'light'); } catch {}
+    }
+
     document.getElementById('btn-theme')?.addEventListener('click', () => {
-      const next = !document.documentElement.classList.contains('dark');
-      applyTheme(next);
-      try { localStorage.setItem('eduscan_theme', next ? 'dark' : 'light'); } catch {}
+      applyTheme(!document.documentElement.classList.contains('dark'));
     });
 
-    updateModeBadges();
-    void hydratePersistedConfigAndState();
+    // Upload Foto QRcode Fallback
+    document.getElementById('input-scan-image')?.addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file || typeof Html5Qrcode === 'undefined') return;
+      try {
+        const scanner = html5QrCode || new Html5Qrcode('qr-reader');
+        const decoded = await scanner.scanFile(file, true);
+        if (decoded) void recordAttendance(decoded);
+      } catch (err) {
+        showToast('QRcode tidak terbaca dari gambar: ' + (err && err.message ? err.message : String(err)), 'error');
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    // Responsive & Initial Boot
+    function detectMobileDevice() {
+      const isMobile = window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      document.documentElement.classList.toggle('is-mobile-device', isMobile);
+    }
+
+    window.addEventListener('resize', () => {
+      detectMobileDevice();
+      syncSidebarUI();
+      if (currentUser && currentUser.role === 'admin') syncIdCardPreview();
+    });
+
+    (async function boot() {
+      detectMobileDevice();
+      const savedTheme = (() => {
+        try { return localStorage.getItem('eduscan_theme'); } catch { return null; }
+      })();
+      const prefersDark = savedTheme ? savedTheme === 'dark' : window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark);
+      updateModeBadges();
+      syncSidebarUI();
+      await hydratePersistedConfigAndState();
+      updateModeBadges();
+      if (isGasConfigured()) {
+        try {
+          const res = await callGasApi({ action: 'init' }, true);
+          applySyncedData(res);
+        } catch {}
+      }
+    })();
   </script>
 </body>
 </html>
